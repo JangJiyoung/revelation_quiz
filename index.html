@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>계시록 장별 제목 퀴즈 앱</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+    }
+    @keyframes bounceIn {
+      0% { transform: scale(0.8); opacity: 0; }
+      60% { transform: scale(1.08); opacity: 1; }
+      100% { transform: scale(1); }
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20%, 60% { transform: translateX(-6px); }
+      40%, 80% { transform: translateX(6px); }
+    }
+    .animate-bounce-in { animation: bounceIn 0.35s ease-out forwards; }
+    .animate-shake { animation: shake 0.35s ease-in-out forwards; }
+    .confetti-piece {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      top: -10px;
+      opacity: 0.9;
+      pointer-events: none;
+      z-index: 9999;
+      animation: fall linear forwards;
+    }
+    @keyframes fall {
+      to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-sky-50 text-slate-800">
+
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- 헤더 -->
+    <header class="text-center mb-6 sm:mb-8">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold mb-2">
+        📖 계시록 23장 암송 챌린지
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        계시록 장별 제목 퀴즈
+      </h1>
+      <p id="header-subtitle" class="text-sm sm:text-base text-slate-500 mt-1">
+        출제자 모드: 임원 대상자를 지정하고 퀴즈 URL을 생성하세요.
+      </p>
+    </header>
+
+    <!-- 관리자 / 출제자 영역 -->
+    <section id="admin-section" class="space-y-6">
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-5">
+          <h2 class="text-lg font-bold text-slate-800">🛠️ 퀴즈 출제 설정</h2>
+          <button id="open-answer-modal-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg transition">
+            전체 정답 보기
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+          <!-- 문항 수 콤보박스 -->
+          <div class="md:col-span-4">
+            <label for="question-count-select" class="block text-sm font-bold text-slate-700 mb-1.5">
+              문항 수 선택
+            </label>
+            <select id="question-count-select" class="w-full h-11 px-3 rounded-xl border border-slate-300 bg-white text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="1">1문제</option>
+              <option value="2">2문제</option>
+              <option value="3">3문제</option>
+              <option value="4">4문제</option>
+              <option value="5" selected>5문제</option>
+              <option value="6">6문제</option>
+              <option value="7">7문제</option>
+              <option value="8">8문제</option>
+              <option value="9">9문제</option>
+              <option value="10">10문제</option>
+              <option value="23">전체 (23문제)</option>
+            </select>
+          </div>
+
+          <!-- 대상자 Select 박스형 드롭다운 -->
+          <div class="md:col-span-5 relative" id="target-dropdown-wrapper">
+            <label class="block text-sm font-bold text-slate-700 mb-1.5">
+              응시 대상자 지정
+            </label>
+            <button id="target-dropdown-btn" type="button" aria-expanded="false"
+              class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white flex items-center justify-between gap-2 text-left hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 transition">
+              <span id="target-dropdown-label" class="truncate text-sm sm:text-base font-semibold text-slate-500">
+                대상자 선택 (0명 선택됨)
+              </span>
+              <svg id="target-dropdown-arrow" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+              </svg>
+            </button>
+
+            <!-- 펼쳐지는 체크박스 패널 -->
+            <div id="target-dropdown-panel" class="hidden absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 w-full md:w-[460px]">
+              <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+                <span id="selected-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
+                  0명 선택됨
+                </span>
+                <div class="flex gap-2">
+                  <button id="select-all-targets-btn" type="button" class="text-xs font-semibold text-indigo-600 hover:underline">전체 선택</button>
+                  <span class="text-slate-300">|</span>
+                  <button id="deselect-all-targets-btn" type="button" class="text-xs font-semibold text-slate-500 hover:underline">전체 해제</button>
+                </div>
+              </div>
+
+              <div id="target-checkbox-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1 mb-3"></div>
+
+              <!-- 기타 대상자 추가 -->
+              <div class="flex gap-2 pt-2 border-t border-slate-100">
+                <input id="custom-target-input" type="text" placeholder="기타 대상자 이름 입력"
+                  class="flex-1 h-9 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <button id="add-custom-target-btn" type="button" class="px-3 h-9 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">
+                  추가
+                </button>
+              </div>
+
+              <div class="mt-3 flex justify-end">
+                <button id="close-target-dropdown-btn" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">
+                  선택 완료
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- 문제 생성 버튼 -->
+          <div class="md:col-span-3">
+            <button id="create-quiz-btn" type="button" class="w-full h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+              문제 생성 & URL 발급
+            </button>
+          </div>
+        </div>
+
+        <!-- 생성된 URL 안내 박스 -->
+        <div id="generated-link-box" class="hidden mt-6 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
+            <p class="text-sm font-bold text-indigo-900">
+              ✅ 퀴즈가 생성되었습니다! 아래 링크를 대상자에게 공유하세요.
+            </p>
+            <span id="generated-quiz-meta" class="text-xs font-semibold text-indigo-600"></span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="generated-url-input" type="text" readonly
+              class="flex-1 h-10 px-3 rounded-lg bg-white border border-indigo-200 text-xs sm:text-sm text-slate-700 focus:outline-none" />
+            <div class="flex gap-2">
+              <button id="copy-url-btn" type="button" class="flex-1 sm:flex-none px-4 h-10 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
+                URL 복사
+              </button>
+              <button id="preview-quiz-btn" type="button" class="flex-1 sm:flex-none px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
+                이 링크로 바로 응시
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 실시간 순위표 (관리자 화면) -->
+      <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-lg font-bold text-slate-800">🏆 실시간 점수 및 순위</h2>
+          <button id="refresh-ranking-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600">
+            새로고침 ↻
+          </button>
+        </div>
+        <div id="admin-ranking-container" class="text-sm text-slate-500 text-center py-6">
+          문제를 생성하거나 응시 결과가 제출되면 순위가 여기에 표시됩니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- 응시자 영역 -->
+    <section id="participant-section" class="hidden space-y-6">
+      <!-- 1단계: 본인 이름 선택 -->
+      <div id="name-select-card" class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-8 max-w-lg mx-auto text-center">
+        <h2 class="text-xl font-extrabold text-slate-800 mb-2">👋 응시자 본인 확인</h2>
+        <p class="text-sm text-slate-500 mb-6">
+          목록에서 본인의 이름을 선택한 뒤 확인 버튼을 눌러주세요.
+        </p>
+        <div class="space-y-4">
+          <select id="participant-name-select" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="">-- 이름을 선택하세요 --</option>
+          </select>
+          <button id="confirm-name-btn" type="button" class="w-full h-12 rounded-xl bg-indigo-600 text-white font-bold text-base hover:bg-indigo-700 transition">
+            확인 및 응시 시작
+          </button>
+        </div>
+      </div>
+
+      <!-- 2단계: 결과 배너 (제출 후 표시) -->
+      <div id="result-banner" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 text-center animate-bounce-in">
+        <div id="result-emoji" class="text-4xl mb-2">🎉</div>
+        <h3 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h3>
+        <p id="result-desc" class="text-sm sm:text-base text-slate-600 mt-1"></p>
+        <div class="mt-4 flex flex-wrap justify-center gap-2">
+          <button id="retry-wrong-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600">
+            틀린 문제만 다시 도전
+          </button>
+          <button id="go-admin-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">
+            출제자 화면으로
+          </button>
+        </div>
+      </div>
+
+      <!-- 3단계: 문제 목록 (재확인 완료 후 표시) -->
+      <div id="quiz-area" class="hidden">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span id="current-user-badge" class="text-sm font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full"></span>
+          <span id="quiz-progress-text" class="text-xs sm:text-sm font-semibold text-slate-500"></span>
+        </div>
+
+        <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+        <div id="submit-area" class="mt-6 text-center">
+          <button id="submit-quiz-btn" type="button" class="w-full sm:w-64 h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-extrabold text-base shadow-lg hover:opacity-95 active:scale-[0.98] transition">
+            문제 제출
+          </button>
+        </div>
+      </div>
+
+      <!-- 응시자 화면 순위표 -->
+      <div id="participant-ranking-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
+        <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 현재 응시 순위</h2>
+        <div id="participant-ranking-container"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 이름 재확인 모달 -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-bounce-in">
+      <div class="text-3xl mb-2">🙋</div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">본인 확인</h3>
+      <p id="confirm-modal-text" class="text-sm sm:text-base text-slate-600 mb-6"></p>
+      <div class="flex gap-2">
+        <button id="cancel-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">
+          다시 선택
+        </button>
+        <button id="final-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">
+          네, 맞습니다
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 전체 정답 보기 모달 -->
+  <div id="answer-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100">
+        <h3 class="text-lg font-extrabold text-slate-800">📖 계시록 장별 제목 전체 정답</h3>
+        <button id="close-answer-modal-btn" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto">
+        <table class="w-full text-sm border-collapse">
+          <thead>
+            <tr class="bg-slate-100 text-slate-700">
+              <th class="py-2 px-3 border border-slate-200 w-32">장</th>
+              <th class="py-2 px-3 border border-slate-200 text-left">제목</th>
+            </tr>
+          </thead>
+          <tbody id="answer-table-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // 계시록 총 23개 장/절 및 제목 데이터
+    const REVELATION_DATA = [
+      { id: 1, chapter: "계 1장 1~8절", title: "계시록 전장의 요약과 결론" },
+      { id: 2, chapter: "계 1장 9~20절", title: "계시록 사건의 시작과 일곱 별과 일곱 금 촛대의 비밀" },
+      { id: 3, chapter: "계 2장", title: "일곱 교회 사자에게 보낸 편지" },
+      { id: 4, chapter: "계 3장", title: "일곱 교회 사자에게 보낸 편지" },
+      { id: 5, chapter: "계 4장", title: "영계 하나님의 보좌와 계열" },
+      { id: 6, chapter: "계 5장", title: "일곱 인으로 봉한 책" },
+      { id: 7, chapter: "계 6장", title: "배도한 선천 해 · 달 · 별에 대한 심판" },
+      { id: 8, chapter: "계 7장", title: "새 창조 된 영적 새 이스라엘 열두 지파" },
+      { id: 9, chapter: "계 8장", title: "마지막 인과 일곱 나팔" },
+      { id: 10, chapter: "계 9장", title: "무저갱의 황충과 범죄한 천사" },
+      { id: 11, chapter: "계 10장", title: "하늘에서 온 계시 책과 약속의 목자" },
+      { id: 12, chapter: "계 11장", title: "두 증인과 일곱째 나팔" },
+      { id: 13, chapter: "계 12장", title: "용과 하나님과의 전쟁" },
+      { id: 14, chapter: "계 13장", title: "짐승에게 표 받고 배도한 선민" },
+      { id: 15, chapter: "계 14장", title: "처음 익은 열매 시온산 십사만 사천" },
+      { id: 16, chapter: "계 15장", title: "만국이 와서 경배할 증거장막 성전" },
+      { id: 17, chapter: "계 16장", title: "진노의 일곱 대접" },
+      { id: 18, chapter: "계 17장", title: "마귀의 양식 음행의 포도주" },
+      { id: 19, chapter: "계 18장", title: "만국을 무너뜨린 사단과의 결혼" },
+      { id: 20, chapter: "계 19장", title: "영육 어린양의 혼인 잔치" },
+      { id: 21, chapter: "계 20장", title: "순교의 영과 산 자의 첫째 부활" },
+      { id: 22, chapter: "계 21장", title: "약속한 새 하늘 새 땅 신천지" },
+      { id: 23, chapter: "계 22장", title: "생명나무가 있는 거룩한 성" }
+    ];
+
+    // 등록된 임원 목록 (21명)
+    const DEFAULT_TARGETS = [
+      "김현범회장", "이우연총무", "진형권회계", "최명순서기", "김수희교육부장",
+      "추영선전도부장", "김미희신앙관리부장", "장지영기획부장", "오흥세후생복지부장",
+      "장종진봉교부장", "김주한섭외부장", "새신부장", "강승진1팀장", "이동섭2팀장",
+      "김태성3팀장", "박성용4팀장", "주원규5팀장", "김진호6팀장", "박재헌7팀장",
+      "김성래8팀장", "최병삼"
+    ];
+
+    let allTargets = [...DEFAULT_TARGETS];
+    let selectedTargets = new Set();
+    let currentQuiz = null; // { id, questionIds, targets, createdAt }
+    let currentUserName = "";
+    let activeQuestions = [];
+    let wrongQuestions = [];
+
+    const STORAGE_KEY_QUIZZES = "rev_quiz_sessions_v1";
+    const STORAGE_KEY_RESULTS = "rev_quiz_results_v1";
+
+    // 유틸리티: 정규화 (띄어쓰기, 가운뎃점, 쉼표, 마침표 제거)
+    function normalizeText(str) {
+      return (str || "").replace(/[\s·.,]/g, "").trim();
+    }
+
+    // 유틸리티: 정확한 띄어쓰기 비교용 (연속 공백만 하나로 정리)
+    function normalizeSpaces(str) {
+      return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    // 로컬 저장소 헬퍼
+    function getStoredQuizzes() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_QUIZZES) || "{}"); }
+      catch { return {}; }
+    }
+    function saveStoredQuizzes(obj) {
+      localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify(obj));
+    }
+    function getStoredResults() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "{}"); }
+      catch { return {}; }
+    }
+    function saveStoredResults(obj) {
+      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(obj));
+    }
+
+    // URL 인코딩/디코딩 (서버 없이도 어떤 기기에서든 ?data=... 로 문제 공유 가능!)
+    function encodeQuizData(quizObj) {
+      const json = JSON.stringify(quizObj);
+      return btoa(unescape(encodeURIComponent(json)));
+    }
+    function decodeQuizData(encoded) {
+      try {
+        const json = decodeURIComponent(escape(atob(encoded)));
+        return JSON.parse(json);
+      } catch {
+        return null;
+      }
+    }
+
+    // DOM 참조
+    const adminSection = document.getElementById("admin-section");
+    const participantSection = document.getElementById("participant-section");
+    const headerSubtitle = document.getElementById("header-subtitle");
+
+    const targetDropdownWrapper = document.getElementById("target-dropdown-wrapper");
+    const targetDropdownBtn = document.getElementById("target-dropdown-btn");
+    const targetDropdownLabel = document.getElementById("target-dropdown-label");
+    const targetDropdownArrow = document.getElementById("target-dropdown-arrow");
+    const targetDropdownPanel = document.getElementById("target-dropdown-panel");
+    const selectedCountBadge = document.getElementById("selected-count-badge");
+    const targetCheckboxGrid = document.getElementById("target-checkbox-grid");
+    const selectAllTargetsBtn = document.getElementById("select-all-targets-btn");
+    const deselectAllTargetsBtn = document.getElementById("deselect-all-targets-btn");
+    const customTargetInput = document.getElementById("custom-target-input");
+    const addCustomTargetBtn = document.getElementById("add-custom-target-btn");
+    const closeTargetDropdownBtn = document.getElementById("close-target-dropdown-btn");
+
+    const questionCountSelect = document.getElementById("question-count-select");
+    const createQuizBtn = document.getElementById("create-quiz-btn");
+    const generatedLinkBox = document.getElementById("generated-link-box");
+    const generatedQuizMeta = document.getElementById("generated-quiz-meta");
+    const generatedUrlInput = document.getElementById("generated-url-input");
+    const copyUrlBtn = document.getElementById("copy-url-btn");
+    const previewQuizBtn = document.getElementById("preview-quiz-btn");
+
+    const nameSelectCard = document.getElementById("name-select-card");
+    const participantNameSelect = document.getElementById("participant-name-select");
+    const confirmNameBtn = document.getElementById("confirm-name-btn");
+    const confirmModal = document.getElementById("confirm-modal");
+    const confirmModalText = document.getElementById("confirm-modal-text");
+    const cancelConfirmBtn = document.getElementById("cancel-confirm-btn");
+    const finalConfirmBtn = document.getElementById("final-confirm-btn");
+
+    const quizArea = document.getElementById("quiz-area");
+    const currentUserBadge = document.getElementById("current-user-badge");
+    const quizProgressText = document.getElementById("quiz-progress-text");
+    const quizContainer = document.getElementById("quiz-container");
+    const submitArea = document.getElementById("submit-area");
+    const submitQuizBtn = document.getElementById("submit-quiz-btn");
+
+    const resultBanner = document.getElementById("result-banner");
+    const resultEmoji = document.getElementById("result-emoji");
+    const resultTitle = document.getElementById("result-title");
+    const resultDesc = document.getElementById("result-desc");
+    const retryWrongBtn = document.getElementById("retry-wrong-btn");
+    const goAdminBtn = document.getElementById("go-admin-btn");
+
+    const adminRankingContainer = document.getElementById("admin-ranking-container");
+    const participantRankingCard = document.getElementById("participant-ranking-card");
+    const participantRankingContainer = document.getElementById("participant-ranking-container");
+    const refreshRankingBtn = document.getElementById("refresh-ranking-btn");
+
+    // 1. 대상자 드롭다운 렌더링
+    function updateTargetSummary() {
+      const list = Array.from(selectedTargets);
+      const count = list.length;
+      selectedCountBadge.textContent = `${count}명 선택됨`;
+      if (count === 0) {
+        targetDropdownLabel.textContent = "대상자 선택 (0명 선택됨)";
+        targetDropdownLabel.className = "truncate text-sm sm:text-base font-semibold text-slate-500";
+      } else if (count <= 3) {
+        targetDropdownLabel.textContent = `${list.join(", ")} (${count}명)`;
+        targetDropdownLabel.className = "truncate text-sm sm:text-base font-bold text-indigo-700";
+      } else {
+        targetDropdownLabel.textContent = `${list.slice(0, 3).join(", ")} 외 ${count - 3}명 (${count}명)`;
+        targetDropdownLabel.className = "truncate text-sm sm:text-base font-bold text-indigo-700";
+      }
+    }
+
+    function renderTargetCheckboxes() {
+      targetCheckboxGrid.innerHTML = allTargets.map((name) => {
+        const checked = selectedTargets.has(name);
+        const cls = checked
+          ? "bg-indigo-50 border-indigo-300 text-indigo-800"
+          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors ${cls}">
+            <input type="checkbox" class="target-checkbox accent-indigo-600" value="${name}" ${checked ? "checked" : ""} />
+            <span class="truncate">${name}</span>
+          </label>
+        `;
+      }).join("");
+
+      targetCheckboxGrid.querySelectorAll(".target-checkbox").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const val = e.target.value;
+          const label = e.target.closest("label");
+          if (e.target.checked) {
+            selectedTargets.add(val);
+            label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-indigo-50 border-indigo-300 text-indigo-800";
+          } else {
+            selectedTargets.delete(val);
+            label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
+          }
+          updateTargetSummary();
+        });
+      });
+      updateTargetSummary();
+    }
+
+    function openTargetDropdown() {
+      targetDropdownPanel.classList.remove("hidden");
+      targetDropdownBtn.setAttribute("aria-expanded", "true");
+      targetDropdownArrow.classList.add("rotate-180");
+    }
+    function closeTargetDropdown() {
+      targetDropdownPanel.classList.add("hidden");
+      targetDropdownBtn.setAttribute("aria-expanded", "false");
+      targetDropdownArrow.classList.remove("rotate-180");
+    }
+
+    targetDropdownBtn.addEventListener("click", () => {
+      if (targetDropdownPanel.classList.contains("hidden")) openTargetDropdown();
+      else closeTargetDropdown();
+    });
+    closeTargetDropdownBtn.addEventListener("click", closeTargetDropdown);
+    document.addEventListener("click", (e) => {
+      if (!targetDropdownWrapper.contains(e.target)) closeTargetDropdown();
+    });
+
+    selectAllTargetsBtn.addEventListener("click", () => {
+      allTargets.forEach((n) => selectedTargets.add(n));
+      renderTargetCheckboxes();
+    });
+    deselectAllTargetsBtn.addEventListener("click", () => {
+      selectedTargets.clear();
+      renderTargetCheckboxes();
+    });
+    addCustomTargetBtn.addEventListener("click", () => {
+      const val = customTargetInput.value.trim();
+      if (!val) return;
+      if (!allTargets.includes(val)) allTargets.push(val);
+      selectedTargets.add(val);
+      customTargetInput.value = "";
+      renderTargetCheckboxes();
+    });
+    customTargetInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addCustomTargetBtn.click();
+    });
+
+    // 2. 문제 생성 및 URL 발급
+    createQuizBtn.addEventListener("click", () => {
+      const count = parseInt(questionCountSelect.value, 10);
+      const targets = selectedTargets.size > 0 ? Array.from(selectedTargets) : [...allTargets];
+
+      const shuffled = [...REVELATION_DATA].sort(() => Math.random() - 0.5);
+      const picked = shuffled.slice(0, count);
+      const quizId = "q_" + Date.now();
+
+      const quizObj = {
+        id: quizId,
+        questionIds: picked.map((q) => q.id),
+        targets: targets,
+        createdAt: new Date().toLocaleString("ko-KR")
+      };
+
+      const quizzes = getStoredQuizzes();
+      quizzes[quizId] = quizObj;
+      saveStoredQuizzes(quizzes);
+      currentQuiz = quizObj;
+
+      const baseUrl = window.location.origin + window.location.pathname;
+      const encoded = encodeQuizData(quizObj);
+      const shareUrl = `${baseUrl}?quiz=${quizId}&data=${encodeURIComponent(encoded)}`;
+
+      generatedUrlInput.value = shareUrl;
+      generatedQuizMeta.textContent = `${count}문제 · 대상자 ${targets.length}명`;
+      generatedLinkBox.classList.remove("hidden");
+      renderRanking(quizId, adminRankingContainer);
+    });
+
+    copyUrlBtn.addEventListener("click", () => {
+      generatedUrlInput.select();
+      navigator.clipboard?.writeText(generatedUrlInput.value).catch(() => document.execCommand("copy"));
+      copyUrlBtn.textContent = "복사됨!";
+      setTimeout(() => { copyUrlBtn.textContent = "URL 복사"; }, 1500);
+    });
+
+    previewQuizBtn.addEventListener("click", () => {
+      if (!currentQuiz) return;
+      enterParticipantMode(currentQuiz);
+    });
+
+    // 3. 응시자 모드 진입 & 본인 확인
+    function enterParticipantMode(quizObj) {
+      currentQuiz = quizObj;
+      adminSection.classList.add("hidden");
+      participantSection.classList.remove("hidden");
+      headerSubtitle.textContent = "응시자 모드: 본인 이름을 선택하고 문제를 풀어 제출하세요.";
+
+      nameSelectCard.classList.remove("hidden");
+      quizArea.classList.add("hidden");
+      resultBanner.classList.add("hidden");
+      participantRankingCard.classList.add("hidden");
+
+      participantNameSelect.innerHTML = `<option value="">-- 이름을 선택하세요 --</option>` +
+        quizObj.targets.map((name) => `<option value="${name}">${name}</option>`).join("");
+    }
+
+    confirmNameBtn.addEventListener("click", () => {
+      const name = participantNameSelect.value;
+      if (!name) {
+        alert("응시자 본인의 이름을 선택해 주세요.");
+        return;
+      }
+      confirmModalText.innerHTML = `<strong class="text-indigo-700">'${name}'</strong> 님이 맞으신가요?<br><span class="text-xs text-slate-500">확인 버튼을 누르면 문제가 시작됩니다.</span>`;
+      confirmModal.classList.remove("hidden");
+    });
+
+    cancelConfirmBtn.addEventListener("click", () => {
+      confirmModal.classList.add("hidden");
+    });
+
+    finalConfirmBtn.addEventListener("click", () => {
+      currentUserName = participantNameSelect.value;
+      confirmModal.classList.add("hidden");
+      nameSelectCard.classList.add("hidden");
+
+      activeQuestions = currentQuiz.questionIds
+        .map((id) => REVELATION_DATA.find((item) => item.id === id))
+        .filter(Boolean);
+
+      renderQuestions(activeQuestions);
+    });
+
+    // 4. 문제 렌더링
+    function renderQuestions(questions) {
+      quizContainer.innerHTML = "";
+      resultBanner.classList.add("hidden");
+      submitArea.classList.remove("hidden");
+      quizArea.classList.remove("hidden");
+
+      currentUserBadge.textContent = `응시자: ${currentUserName}`;
+      quizProgressText.textContent = `총 ${questions.length}문제`;
+
+      questions.forEach((item, idx) => {
+        const card = document.createElement("div");
+        card.className = "quiz-card bg-white rounded-2xl shadow-md border border-slate-100 p-4 sm:p-5 transition-all";
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <div class="flex items-center justify-between mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">${idx + 1}번</span>
+              <span class="text-base sm:text-lg font-extrabold text-indigo-900">${item.chapter}</span>
+            </div>
+            <span class="result-badge text-2xl font-black hidden"></span>
+          </div>
+          <input type="text" placeholder="제목을 입력하세요"
+            class="answer-input w-full h-11 px-3.5 rounded-xl border border-slate-300 text-base focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-50 disabled:text-slate-600" />
+          <div class="feedback-msg hidden mt-2.5 text-sm font-semibold"></div>
+        `;
+        quizContainer.appendChild(card);
+      });
+
+      const inputs = quizContainer.querySelectorAll(".answer-input");
+      inputs.forEach((inp, i) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (i < inputs.length - 1) inputs[i + 1].focus();
+            else submitQuizBtn.focus();
+          }
+        });
+      });
+    }
+
+    // 5. 채점 (띄어쓰기 완전 일치 / 띄어쓰기만 다름 / 오답 구분)
+    submitQuizBtn.addEventListener("click", () => {
+      let correctCount = 0;
+      wrongQuestions = [];
+
+      const cards = quizContainer.querySelectorAll(".quiz-card");
+      cards.forEach((card) => {
+        const id = parseInt(card.dataset.id, 10);
+        const item = REVELATION_DATA.find((q) => q.id === id);
+        const input = card.querySelector(".answer-input");
+        const badge = card.querySelector(".result-badge");
+        const feedback = card.querySelector(".feedback-msg");
+
+        const userRaw = input.value.trim();
+        const isCorrectNoSpace = normalizeText(userRaw) !== "" && normalizeText(userRaw) === normalizeText(item.title);
+        const isExactSpacing = normalizeSpaces(userRaw) === normalizeSpaces(item.title);
+
+        input.disabled = true;
+        badge.classList.remove("hidden");
+        feedback.classList.remove("hidden");
+
+        if (isCorrectNoSpace && isExactSpacing) {
+          // 완전 일치: 정답 텍스트 따로 미표시
+          correctCount++;
+          badge.textContent = "O";
+          badge.className = "result-badge text-2xl font-black text-emerald-500 animate-bounce-in";
+          card.classList.add("border-emerald-300", "bg-emerald-50/30");
+          feedback.textContent = "정답입니다! 👍";
+          feedback.className = "feedback-msg mt-2.5 text-sm font-bold text-emerald-600";
+        } else if (isCorrectNoSpace && !isExactSpacing) {
+          // 정답이지만 띄어쓰기 다름: 청록색(파란 녹색)으로 정답 표시
+          correctCount++;
+          badge.textContent = "O";
+          badge.className = "result-badge text-2xl font-black text-teal-600 animate-bounce-in";
+          card.classList.add("border-teal-300", "bg-teal-50/30");
+          feedback.innerHTML = `정답입니다! (띄어쓰기 확인: <span class="underline">${item.title}</span>)`;
+          feedback.className = "feedback-msg mt-2.5 text-sm font-bold text-teal-700";
+        } else {
+          // 오답: 붉은 글씨로 정답 표시
+          wrongQuestions.push(item);
+          badge.textContent = "X";
+          badge.className = "result-badge text-2xl font-black text-rose-500 animate-shake";
+          card.classList.add("border-rose-300", "bg-rose-50/30");
+          feedback.innerHTML = `정답: ${item.title}`;
+          feedback.className = "feedback-msg mt-2.5 text-sm font-bold text-rose-700";
+        }
+      });
+
+      const total = cards.length;
+      const score = Math.round((correctCount / total) * 100);
+
+      submitArea.classList.add("hidden");
+      resultBanner.classList.remove("hidden");
+      resultTitle.textContent = `${currentUserName}님 점수: ${score}점 (${correctCount}/${total})`;
+
+      if (score === 100) {
+        resultEmoji.textContent = "🏆";
+        resultDesc.textContent = "완벽합니다! 계시록 장별 제목 마스터!";
+        retryWrongBtn.classList.add("hidden");
+        launchConfetti();
+      } else {
+        resultEmoji.textContent = "💪";
+        resultDesc.textContent = "틀린 문제의 정답을 확인하고 다시 도전해 보세요!";
+        retryWrongBtn.classList.remove("hidden");
+      }
+
+      // 결과 저장 및 순위 갱신
+      saveResult(currentQuiz.id, currentUserName, score, correctCount, total);
+      participantRankingCard.classList.remove("hidden");
+      renderRanking(currentQuiz.id, participantRankingContainer);
+      renderRanking(currentQuiz.id, adminRankingContainer);
+
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    retryWrongBtn.addEventListener("click", () => {
+      if (wrongQuestions.length > 0) renderQuestions(wrongQuestions);
+    });
+
+    goAdminBtn.addEventListener("click", () => {
+      participantSection.classList.add("hidden");
+      adminSection.classList.remove("hidden");
+      headerSubtitle.textContent = "출제자 모드: 임원 대상자를 지정하고 퀴즈 URL을 생성하세요.";
+    });
+
+    // 6. 순위 저장 및 표시
+    function saveResult(quizId, name, score, correct, total) {
+      const allResults = getStoredResults();
+      if (!allResults[quizId]) allResults[quizId] = [];
+      allResults[quizId].push({
+        name,
+        score,
+        correct,
+        total,
+        submittedAt: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+      });
+      // 점수 내림차순 정렬
+      allResults[quizId].sort((a, b) => b.score - a.score);
+      saveStoredResults(allResults);
+    }
+
+    function renderRanking(quizId, container) {
+      const allResults = getStoredResults();
+      const list = allResults[quizId] || [];
+      if (list.length === 0) {
+        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">아직 제출된 응시 결과가 없습니다.</p>`;
+        return;
+      }
+      container.innerHTML = `
+        <div class="overflow-x-auto">
+          <table class="w-full text-sm text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                <th class="py-2.5 px-3 font-bold">순위</th>
+                <th class="py-2.5 px-3 font-bold">응시자</th>
+                <th class="py-2.5 px-3 font-bold text-center">점수</th>
+                <th class="py-2.5 px-3 font-bold text-center">정답 수</th>
+                <th class="py-2.5 px-3 font-bold text-right">제출 시간</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${list.map((r, i) => `
+                <tr class="border-b border-slate-100 hover:bg-indigo-50/40">
+                  <td class="py-2.5 px-3 font-extrabold text-indigo-700">${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
+                  <td class="py-2.5 px-3 font-semibold text-slate-800">${r.name}</td>
+                  <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${r.score}점</td>
+                  <td class="py-2.5 px-3 text-center text-slate-600">${r.correct}/${r.total}</td>
+                  <td class="py-2.5 px-3 text-right text-slate-400 text-xs">${r.submittedAt}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    refreshRankingBtn.addEventListener("click", () => {
+      if (currentQuiz) renderRanking(currentQuiz.id, adminRankingContainer);
+    });
+
+    // 7. 만점 축하 컨페티
+    function launchConfetti() {
+      const colors = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899"];
+      for (let i = 0; i < 45; i++) {
+        const el = document.createElement("div");
+        el.className = "confetti-piece";
+        el.style.left = Math.random() * 100 + "vw";
+        el.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        el.style.animationDuration = (Math.random() * 2 + 1.5) + "s";
+        el.style.borderRadius = Math.random() > 0.5 ? "50%" : "2px";
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3500);
+      }
+    }
+
+    // 8. 전체 정답 보기 모달
+    const answerModal = document.getElementById("answer-modal");
+    const openAnswerModalBtn = document.getElementById("open-answer-modal-btn");
+    const closeAnswerModalBtn = document.getElementById("close-answer-modal-btn");
+    const answerTableBody = document.getElementById("answer-table-body");
+
+    answerTableBody.innerHTML = REVELATION_DATA.map((item) => `
+      <tr class="even:bg-slate-50">
+        <td class="py-2 px-3 border border-slate-200 font-bold text-center text-slate-700">${item.chapter}</td>
+        <td class="py-2 px-3 border border-slate-200 text-slate-800">${item.title}</td>
+      </tr>
+    `).join("");
+
+    openAnswerModalBtn.addEventListener("click", () => answerModal.classList.remove("hidden"));
+    closeAnswerModalBtn.addEventListener("click", () => answerModal.classList.add("hidden"));
+    answerModal.addEventListener("click", (e) => {
+      if (e.target === answerModal) answerModal.classList.add("hidden");
+    });
+
+    // 초기화: URL 파라미터 확인
+    function init() {
+      renderTargetCheckboxes();
+      const params = new URLSearchParams(window.location.search);
+      const quizId = params.get("quiz");
+      const encodedData = params.get("data");
+
+      if (encodedData) {
+        const decoded = decodeQuizData(encodedData);
+        if (decoded && decoded.questionIds && decoded.targets) {
+          enterParticipantMode(decoded);
+          return;
+        }
+      }
+      if (quizId) {
+        const quizzes = getStoredQuizzes();
+        if (quizzes[quizId]) {
+          enterParticipantMode(quizzes[quizId]);
+          return;
+        }
+      }
+    }
+
+    init();
+  </script>
+</body>
+</html>
