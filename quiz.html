@@ -7,9 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body {
-      font-family: 'Noto Sans KR', sans-serif;
-    }
+    body { font-family: 'Noto Sans KR', sans-serif; }
     @keyframes bounceIn {
       0% { transform: scale(0.8); opacity: 0; }
       60% { transform: scale(1.08); opacity: 1; }
@@ -23,14 +21,8 @@
     .animate-bounce-in { animation: bounceIn 0.35s ease-out forwards; }
     .animate-shake { animation: shake 0.35s ease-in-out forwards; }
     .confetti-piece {
-      position: fixed;
-      width: 10px;
-      height: 10px;
-      top: -10px;
-      opacity: 0.9;
-      pointer-events: none;
-      z-index: 9999;
-      animation: fall linear forwards;
+      position: fixed; width: 10px; height: 10px; top: -10px;
+      opacity: 0.9; pointer-events: none; z-index: 9999; animation: fall linear forwards;
     }
     @keyframes fall {
       to { transform: translateY(105vh) rotate(720deg); opacity: 0; }
@@ -49,7 +41,7 @@
         계시록 장별 제목 퀴즈
       </h1>
       <p id="header-subtitle" class="text-sm sm:text-base text-slate-500 mt-1">
-        출제자 모드: 임원 대상자를 지정하고 퀴즈 URL을 생성하세요.
+        출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.
       </p>
     </header>
 
@@ -162,7 +154,7 @@
         </div>
       </div>
 
-      <!-- 실시간 순위표 (관리자 화면) -->
+      <!-- 실시간 순위표 -->
       <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-800">🏆 실시간 점수 및 순위</h2>
@@ -178,12 +170,9 @@
 
     <!-- 응시자 영역 -->
     <section id="participant-section" class="hidden space-y-6">
-      <!-- 1단계: 본인 이름 선택 -->
       <div id="name-select-card" class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-8 max-w-lg mx-auto text-center">
         <h2 class="text-xl font-extrabold text-slate-800 mb-2">👋 응시자 본인 확인</h2>
-        <p class="text-sm text-slate-500 mb-6">
-          목록에서 본인의 이름을 선택한 뒤 확인 버튼을 눌러주세요.
-        </p>
+        <p class="text-sm text-slate-500 mb-6">목록에서 본인의 이름을 선택한 뒤 확인 버튼을 눌러주세요.</p>
         <div class="space-y-4">
           <select id="participant-name-select" class="w-full h-12 px-4 rounded-xl border border-slate-300 bg-white text-base font-semibold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
             <option value="">-- 이름을 선택하세요 --</option>
@@ -194,7 +183,6 @@
         </div>
       </div>
 
-      <!-- 2단계: 결과 배너 (제출 후 표시) -->
       <div id="result-banner" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 text-center animate-bounce-in">
         <div id="result-emoji" class="text-4xl mb-2">🎉</div>
         <h3 id="result-title" class="text-xl sm:text-2xl font-extrabold text-slate-900"></h3>
@@ -209,15 +197,12 @@
         </div>
       </div>
 
-      <!-- 3단계: 문제 목록 (재확인 완료 후 표시) -->
       <div id="quiz-area" class="hidden">
         <div class="flex items-center justify-between mb-3 px-1">
           <span id="current-user-badge" class="text-sm font-bold text-indigo-700 bg-indigo-50 px-3 py-1 rounded-full"></span>
           <span id="quiz-progress-text" class="text-xs sm:text-sm font-semibold text-slate-500"></span>
         </div>
-
         <div id="quiz-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
-
         <div id="submit-area" class="mt-6 text-center">
           <button id="submit-quiz-btn" type="button" class="w-full sm:w-64 h-12 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-extrabold text-base shadow-lg hover:opacity-95 active:scale-[0.98] transition">
             문제 제출
@@ -225,7 +210,6 @@
         </div>
       </div>
 
-      <!-- 응시자 화면 순위표 -->
       <div id="participant-ranking-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
         <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 현재 응시 순위</h2>
         <div id="participant-ranking-container"></div>
@@ -240,12 +224,8 @@
       <h3 class="text-lg font-extrabold text-slate-900 mb-2">본인 확인</h3>
       <p id="confirm-modal-text" class="text-sm sm:text-base text-slate-600 mb-6"></p>
       <div class="flex gap-2">
-        <button id="cancel-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">
-          다시 선택
-        </button>
-        <button id="final-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">
-          네, 맞습니다
-        </button>
+        <button id="cancel-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">다시 선택</button>
+        <button id="final-confirm-btn" type="button" class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">네, 맞습니다</button>
       </div>
     </div>
   </div>
@@ -257,12 +237,8 @@
       <h3 class="text-lg font-extrabold text-slate-900 mb-2">답안 제출 확인</h3>
       <p id="submit-confirm-text" class="text-sm sm:text-base text-slate-600 mb-6"></p>
       <div class="flex gap-2">
-        <button id="cancel-submit-btn" type="button" class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">
-          취소 (더 풀기)
-        </button>
-        <button id="final-submit-btn" type="button" class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">
-          네, 제출합니다
-        </button>
+        <button id="cancel-submit-btn" type="button" class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200">취소 (더 풀기)</button>
+        <button id="final-submit-btn" type="button" class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700">네, 제출합니다</button>
       </div>
     </div>
   </div>
@@ -289,7 +265,8 @@
   </div>
 
   <script>
-    // 계시록 총 23개 장/절 및 제목 데이터
+    const API_BASE = "https://revelation-quiz-api.onrender.com";
+
     const REVELATION_DATA = [
       { id: 1, chapter: "계 1장 1~8절", title: "계시록 전장의 요약과 결론" },
       { id: 2, chapter: "계 1장 9~20절", title: "계시록 사건의 시작과 일곱 별과 일곱 금 촛대의 비밀" },
@@ -316,7 +293,6 @@
       { id: 23, chapter: "계 22장", title: "생명나무가 있는 거룩한 성" }
     ];
 
-    // 등록된 임원 목록 (21명)
     const DEFAULT_TARGETS = [
       "김현범회장", "이우연총무", "진형권회계", "최명순서기", "김수희교육부장",
       "추영선전도부장", "김미희신앙관리부장", "장지영기획부장", "오흥세후생복지부장",
@@ -325,7 +301,7 @@
       "김성래8팀장", "최병삼"
     ];
 
-    let allTargets = [...DEFAULT_TARGETS];
+    let allTargets = [];
     let selectedTargets = new Set();
     let currentQuiz = null;
     let currentUserName = "";
@@ -335,47 +311,23 @@
     const STORAGE_KEY_QUIZZES = "rev_quiz_sessions_v1";
     const STORAGE_KEY_RESULTS = "rev_quiz_results_v1";
 
-    // 유틸리티: 정규화 (띄어쓰기, 가운뎃점, 쉼표, 마침표 제거)
-    function normalizeText(str) {
-      return (str || "").replace(/[\s·.,]/g, "").trim();
-    }
+    function normalizeText(str) { return (str || "").replace(/[\s·.,]/g, "").trim(); }
+    function normalizeSpaces(str) { return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim(); }
 
-    // 유틸리티: 정확한 띄어쓰기 비교용 (연속 공백만 하나로 정리)
-    function normalizeSpaces(str) {
-      return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    // 로컬 저장소 헬퍼
     function getStoredQuizzes() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_QUIZZES) || "{}"); }
-      catch { return {}; }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_QUIZZES) || "{}"); } catch { return {}; }
     }
-    function saveStoredQuizzes(obj) {
-      localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify(obj));
-    }
+    function saveStoredQuizzes(obj) { localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify(obj)); }
     function getStoredResults() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "{}"); }
-      catch { return {}; }
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "{}"); } catch { return {}; }
     }
-    function saveStoredResults(obj) {
-      localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(obj));
-    }
+    function saveStoredResults(obj) { localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(obj)); }
 
-    // URL 인코딩/디코딩
-    function encodeQuizData(quizObj) {
-      const json = JSON.stringify(quizObj);
-      return btoa(unescape(encodeURIComponent(json)));
-    }
+    function encodeQuizData(quizObj) { return btoa(unescape(encodeURIComponent(JSON.stringify(quizObj)))); }
     function decodeQuizData(encoded) {
-      try {
-        const json = decodeURIComponent(escape(atob(encoded)));
-        return JSON.parse(json);
-      } catch {
-        return null;
-      }
+      try { return JSON.parse(decodeURIComponent(escape(atob(encoded)))); } catch { return null; }
     }
 
-    // DOM 참조
     const adminSection = document.getElementById("admin-section");
     const participantSection = document.getElementById("participant-section");
     const headerSubtitle = document.getElementById("header-subtitle");
@@ -433,13 +385,12 @@
     const participantRankingContainer = document.getElementById("participant-ranking-container");
     const refreshRankingBtn = document.getElementById("refresh-ranking-btn");
 
-    // 1. 대상자 드롭다운 렌더링
     function updateTargetSummary() {
       const list = Array.from(selectedTargets);
       const count = list.length;
       selectedCountBadge.textContent = `${count}명 선택됨`;
       if (count === 0) {
-        targetDropdownLabel.textContent = "대상자 선택 (0명 선택됨)";
+        targetDropdownLabel.textContent = `대상자 선택 (0명 선택됨)`;
         targetDropdownLabel.className = "truncate text-sm sm:text-base font-semibold text-slate-500";
       } else if (count <= 3) {
         targetDropdownLabel.textContent = `${list.join(", ")} (${count}명)`;
@@ -451,6 +402,12 @@
     }
 
     function renderTargetCheckboxes() {
+      if (allTargets.length === 0) {
+        targetCheckboxGrid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-3">조회된 대상자가 없습니다.</p>`;
+        updateTargetSummary();
+        return;
+      }
+
       targetCheckboxGrid.innerHTML = allTargets.map((name) => {
         const checked = selectedTargets.has(name);
         const cls = checked
@@ -521,10 +478,13 @@
       if (e.key === "Enter") addCustomTargetBtn.click();
     });
 
-    // 2. 문제 생성 및 URL 발급
     createQuizBtn.addEventListener("click", () => {
       const count = parseInt(questionCountSelect.value, 10);
       const targets = selectedTargets.size > 0 ? Array.from(selectedTargets) : [...allTargets];
+      if (targets.length === 0) {
+        alert("응시 대상자를 1명 이상 선택해 주세요.");
+        return;
+      }
 
       const shuffled = [...REVELATION_DATA].sort(() => Math.random() - 0.5);
       const picked = shuffled.slice(0, count);
@@ -564,7 +524,6 @@
       enterParticipantMode(currentQuiz);
     });
 
-    // 3. 응시자 모드 진입 & 본인 확인
     function enterParticipantMode(quizObj) {
       currentQuiz = quizObj;
       adminSection.classList.add("hidden");
@@ -582,31 +541,22 @@
 
     confirmNameBtn.addEventListener("click", () => {
       const name = participantNameSelect.value;
-      if (!name) {
-        alert("응시자 본인의 이름을 선택해 주세요.");
-        return;
-      }
+      if (!name) { alert("응시자 본인의 이름을 선택해 주세요."); return; }
       confirmModalText.innerHTML = `<strong class="text-indigo-700">'${name}'</strong> 님이 맞으신가요?<br><span class="text-xs text-slate-500">확인 버튼을 누르면 문제가 시작됩니다.</span>`;
       confirmModal.classList.remove("hidden");
     });
 
-    cancelConfirmBtn.addEventListener("click", () => {
-      confirmModal.classList.add("hidden");
-    });
-
+    cancelConfirmBtn.addEventListener("click", () => confirmModal.classList.add("hidden"));
     finalConfirmBtn.addEventListener("click", () => {
       currentUserName = participantNameSelect.value;
       confirmModal.classList.add("hidden");
       nameSelectCard.classList.add("hidden");
-
       activeQuestions = currentQuiz.questionIds
         .map((id) => REVELATION_DATA.find((item) => item.id === id))
         .filter(Boolean);
-
       renderQuestions(activeQuestions);
     });
 
-    // 4. 문제 렌더링
     function renderQuestions(questions) {
       quizContainer.innerHTML = "";
       resultBanner.classList.add("hidden");
@@ -647,11 +597,9 @@
       });
     }
 
-    // 5. 제출 버튼 클릭 시 → 재확인 모달 표시
     submitQuizBtn.addEventListener("click", () => {
       const inputs = Array.from(quizContainer.querySelectorAll(".answer-input"));
       const emptyCount = inputs.filter((inp) => inp.value.trim() === "").length;
-
       if (emptyCount > 0) {
         submitConfirmText.innerHTML = `아직 입력하지 않은 문제가 <strong class="text-rose-600">${emptyCount}문제</strong> 있습니다.<br>그대로 답안을 제출하시겠습니까?`;
       } else {
@@ -660,15 +608,10 @@
       submitConfirmModal.classList.remove("hidden");
     });
 
-    cancelSubmitBtn.addEventListener("click", () => {
-      submitConfirmModal.classList.add("hidden");
-    });
-
+    cancelSubmitBtn.addEventListener("click", () => submitConfirmModal.classList.add("hidden"));
     submitConfirmModal.addEventListener("click", (e) => {
       if (e.target === submitConfirmModal) submitConfirmModal.classList.add("hidden");
     });
-
-    // 6. 최종 제출 확인 시 → 채점 진행
     finalSubmitBtn.addEventListener("click", () => {
       submitConfirmModal.classList.add("hidden");
       gradeQuiz();
@@ -677,8 +620,8 @@
     function gradeQuiz() {
       let correctCount = 0;
       wrongQuestions = [];
-
       const cards = quizContainer.querySelectorAll(".quiz-card");
+
       cards.forEach((card) => {
         const id = parseInt(card.dataset.id, 10);
         const item = REVELATION_DATA.find((q) => q.id === id);
@@ -720,7 +663,6 @@
 
       const total = cards.length;
       const score = Math.round((correctCount / total) * 100);
-
       submitArea.classList.add("hidden");
       resultBanner.classList.remove("hidden");
       resultTitle.textContent = `${currentUserName}님 점수: ${score}점 (${correctCount}/${total})`;
@@ -740,7 +682,6 @@
       participantRankingCard.classList.remove("hidden");
       renderRanking(currentQuiz.id, participantRankingContainer);
       renderRanking(currentQuiz.id, adminRankingContainer);
-
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
@@ -751,18 +692,14 @@
     goAdminBtn.addEventListener("click", () => {
       participantSection.classList.add("hidden");
       adminSection.classList.remove("hidden");
-      headerSubtitle.textContent = "출제자 모드: 임원 대상자를 지정하고 퀴즈 URL을 생성하세요.";
+      headerSubtitle.textContent = "출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.";
     });
 
-    // 7. 순위 저장 및 표시
     function saveResult(quizId, name, score, correct, total) {
       const allResults = getStoredResults();
       if (!allResults[quizId]) allResults[quizId] = [];
       allResults[quizId].push({
-        name,
-        score,
-        correct,
-        total,
+        name, score, correct, total,
         submittedAt: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
       });
       allResults[quizId].sort((a, b) => b.score - a.score);
@@ -808,7 +745,6 @@
       if (currentQuiz) renderRanking(currentQuiz.id, adminRankingContainer);
     });
 
-    // 8. 만점 축하 컨페티
     function launchConfetti() {
       const colors = ["#6366f1", "#0ea5e9", "#10b981", "#f59e0b", "#ec4899"];
       for (let i = 0; i < 45; i++) {
@@ -823,17 +759,11 @@
       }
     }
 
-    // 9. 전체 정답 보기 모달
     const answerModal = document.getElementById("answer-modal");
     const openAnswerModalBtn = document.getElementById("open-answer-modal-btn");
     const closeAnswerModalBtn = document.getElementById("close-answer-modal-btn");
     const answerTableBody = document.getElementById("answer-table-body");
 
-    const API_BASE = "https://revelation-quiz-api.onrender.com";
-
-    // 기본은 빈 배열로 시작하고, 로그인한 사용자의 access_level 조건으로 DB에서 불러옵니다.
-    let allTargets = [];
-    
     answerTableBody.innerHTML = REVELATION_DATA.map((item) => `
       <tr class="even:bg-slate-50">
         <td class="py-2 px-3 border border-slate-200 font-bold text-center text-slate-700">${item.chapter}</td>
@@ -850,12 +780,11 @@
     async function loadTargetsFromServer() {
       const saved = sessionStorage.getItem("quiz_user");
       if (!saved) {
-        // 비로그인 상태로 출제자 화면에 직접 접근한 경우 기본 목록 사용
         allTargets = [...DEFAULT_TARGETS];
         renderTargetCheckboxes();
         return;
       }
-    
+
       let user = null;
       try { user = JSON.parse(saved); } catch {}
       if (!user || !user.login_id) {
@@ -863,13 +792,13 @@
         renderTargetCheckboxes();
         return;
       }
-    
+
       targetDropdownLabel.textContent = "대상자 목록 불러오는 중...";
-    
+
       try {
         const res = await fetch(`${API_BASE}/api/targets?login_id=${encodeURIComponent(user.login_id)}`);
         const data = await res.json();
-    
+
         if (data.ok && Array.isArray(data.targets)) {
           allTargets = data.targets;
           selectedTargets.clear();
@@ -886,14 +815,12 @@
         renderTargetCheckboxes();
       }
     }
-    
-    // 초기화: URL 파라미터 확인
+
     function init() {
       const params = new URLSearchParams(window.location.search);
       const quizId = params.get("quiz");
       const encodedData = params.get("data");
-    
-      // 응시자 링크로 접속한 경우 (로그인 불필요)
+
       if (encodedData) {
         const decoded = decodeQuizData(encodedData);
         if (decoded && decoded.questionIds && decoded.targets) {
@@ -908,8 +835,7 @@
           return;
         }
       }
-    
-      // 출제자 모드일 때 DB에서 권한별 대상자 불러오기
+
       loadTargetsFromServer();
     }
 
