@@ -3,18 +3,22 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>계시록 퀴즈 로그인</title>
+  <title>계시록 퀴즈 시스템</title>
   <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; }
+  </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-sky-50 flex items-center justify-center p-4">
+<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-sky-50 text-slate-800 flex items-center justify-center p-4">
 
-  <!-- 로그인 화면 -->
+  <!-- 1. 로그인 화면 -->
   <div id="login-box" class="bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 p-7">
     <div class="text-center mb-6">
       <div class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-bold mb-2">
         🔐 시스템 접속
       </div>
-      <h1 class="text-2xl font-extrabold text-slate-900">로그인</h1>
+      <h1 class="text-2xl font-extrabold text-slate-900">계시록 퀴즈 로그인</h1>
       <p class="text-sm text-slate-500 mt-1">아이디와 비밀번호를 입력해 주세요.</p>
     </div>
 
@@ -29,7 +33,7 @@
         <input id="login-pw" type="password" required placeholder="비밀번호 입력"
           class="w-full h-11 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
       </div>
-      <button type="submit"
+      <button id="login-submit-btn" type="submit"
         class="w-full h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
         로그인
       </button>
@@ -38,70 +42,166 @@
     <div id="login-msg" class="mt-4 text-sm text-center font-semibold"></div>
   </div>
 
-  <!-- 로그인 성공 후 & 비밀번호 변경 화면 -->
-  <div id="change-pw-box" class="hidden bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 p-7">
-    <div class="flex items-center justify-between mb-5 pb-3 border-b border-slate-100">
-      <div>
-        <h2 class="text-xl font-extrabold text-slate-900">비밀번호 변경</h2>
-        <p id="logged-user-info" class="text-xs text-slate-500 mt-0.5"></p>
+  <!-- 2. 로그인 성공 후 메인 화면 -->
+  <div id="main-box" class="hidden bg-white w-full max-w-md rounded-2xl shadow-xl border border-slate-100 overflow-hidden">
+    <!-- 상단 바 -->
+    <div class="flex items-center justify-between px-6 py-4 bg-gradient-to-r from-indigo-600 to-sky-500 text-white">
+      <div class="flex items-center gap-2">
+        <span class="text-lg">📖</span>
+        <span class="font-extrabold tracking-tight">계시록 장별 제목 퀴즈</span>
       </div>
-      <button id="logout-btn" class="text-xs font-bold text-slate-500 hover:text-rose-600">로그아웃</button>
+
+      <!-- 우측 점 세 개(⋮) 더보기 메뉴 -->
+      <div class="relative" id="more-menu-wrapper">
+        <button id="more-menu-btn" type="button" aria-label="메뉴 열기"
+          class="w-9 h-9 rounded-full hover:bg-white/20 flex items-center justify-center transition">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <circle cx="12" cy="5" r="2" />
+            <circle cx="12" cy="12" r="2" />
+            <circle cx="12" cy="19" r="2" />
+          </svg>
+        </button>
+
+        <!-- 드롭다운 메뉴 -->
+        <div id="more-menu-dropdown"
+          class="hidden absolute right-0 mt-2 w-44 bg-white text-slate-700 rounded-xl shadow-2xl border border-slate-100 py-1.5 z-40">
+          <button id="open-pw-modal-btn" type="button"
+            class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-indigo-50 hover:text-indigo-700 flex items-center gap-2">
+            🔑 정보 변경 (비밀번호)
+          </button>
+          <button id="logout-btn" type="button"
+            class="w-full px-4 py-2.5 text-left text-sm font-semibold hover:bg-rose-50 hover:text-rose-600 flex items-center gap-2">
+            🚪 로그아웃
+          </button>
+          <div class="my-1 border-t border-slate-100"></div>
+          <button id="close-more-menu-btn" type="button"
+            class="w-full px-4 py-2 text-left text-xs font-semibold text-slate-400 hover:bg-slate-50">
+            닫기
+          </button>
+        </div>
+      </div>
     </div>
 
-    <div id="plain-warning" class="hidden mb-4 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
-      현재 비밀번호가 암호화되지 않은 평문 상태입니다. 보안을 위해 아래에서 변경하시면 암호화되어 저장됩니다.
-    </div>
+    <!-- 사용자 정보 (members.name, members.access_level) -->
+    <div class="p-6 space-y-5">
+      <div class="rounded-2xl bg-slate-50 border border-slate-100 p-4 flex items-center justify-between">
+        <div>
+          <p class="text-xs font-semibold text-slate-400">로그인 사용자</p>
+          <p id="user-name-display" class="text-xl font-extrabold text-slate-900 mt-0.5">-</p>
+          <p id="user-id-display" class="text-xs text-slate-500 mt-0.5"></p>
+        </div>
+        <div class="text-right">
+          <p class="text-xs font-semibold text-slate-400 mb-1">권한 (Level)</p>
+          <span id="user-level-badge"
+            class="inline-flex items-center px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs font-extrabold">
+            -
+          </span>
+        </div>
+      </div>
 
-    <form id="change-pw-form" class="space-y-4">
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1">현재 비밀번호</label>
-        <input id="current-pw" type="password" required
-          class="w-full h-11 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+      <!-- 평문 비밀번호 안내 (필요 시 표시) -->
+      <div id="plain-notice" class="hidden p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold">
+        보안을 위해 우측 상단 <strong>⋮ → 정보 변경</strong>에서 비밀번호를 변경해 주세요. (암호화 저장)
       </div>
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1">새 비밀번호</label>
-        <input id="new-pw" type="password" required
-          class="w-full h-11 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
-      <div>
-        <label class="block text-sm font-bold text-slate-700 mb-1">새 비밀번호 확인</label>
-        <input id="new-pw-confirm" type="password" required
-          class="w-full h-11 px-3.5 rounded-xl border border-slate-300 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
-      </div>
-      <button type="submit"
-        class="w-full h-11 rounded-xl bg-emerald-600 text-white font-bold hover:bg-emerald-700 transition">
-        암호화하여 변경 저장
+
+      <!-- 퀴즈 생성 버튼 -->
+      <button id="go-create-quiz-btn" type="button"
+        class="w-full h-14 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white text-base font-extrabold shadow-lg hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>✨ 퀴즈 생성</span>
       </button>
-      <a href="index.html"
-        class="block w-full h-11 leading-[44px] text-center rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition">
-        퀴즈 화면으로 이동
-      </a>
-    </form>
+    </div>
+  </div>
 
-    <div id="change-msg" class="mt-4 text-sm text-center font-semibold"></div>
+  <!-- 3. 정보 변경(비밀번호 변경) 모달 -->
+  <div id="pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <h2 class="text-lg font-extrabold text-slate-900">🔑 비밀번호 변경</h2>
+        <button id="close-pw-modal-x" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+
+      <form id="change-pw-form" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">현재 비밀번호</label>
+          <input id="current-pw" type="password" required
+            class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">새 비밀번호</label>
+          <input id="new-pw" type="password" required
+            class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-600 mb-1">새 비밀번호 확인</label>
+          <input id="new-pw-confirm" type="password" required
+            class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        </div>
+
+        <div id="change-msg" class="text-xs text-center font-semibold pt-1"></div>
+
+        <div class="flex gap-2 pt-2">
+          <button id="cancel-pw-modal-btn" type="button"
+            class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">
+            닫기
+          </button>
+          <button type="submit"
+            class="flex-1 h-11 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
+            변경 저장
+          </button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <script>
-    // 백엔드 API 주소 (실제 서버 주소에 맞게 수정)
     const API_BASE = "https://revelation-quiz-api.onrender.com";
 
-    let currentLoginId = "";
+    let currentUser = null; // { login_id, name, access_level, isEncrypted }
 
     const loginBox = document.getElementById("login-box");
-    const changePwBox = document.getElementById("change-pw-box");
+    const mainBox = document.getElementById("main-box");
     const loginForm = document.getElementById("login-form");
+    const loginSubmitBtn = document.getElementById("login-submit-btn");
     const loginMsg = document.getElementById("login-msg");
+
+    const userNameDisplay = document.getElementById("user-name-display");
+    const userIdDisplay = document.getElementById("user-id-display");
+    const userLevelBadge = document.getElementById("user-level-badge");
+    const plainNotice = document.getElementById("plain-notice");
+
+    const moreMenuWrapper = document.getElementById("more-menu-wrapper");
+    const moreMenuBtn = document.getElementById("more-menu-btn");
+    const moreMenuDropdown = document.getElementById("more-menu-dropdown");
+    const openPwModalBtn = document.getElementById("open-pw-modal-btn");
+    const closeMoreMenuBtn = document.getElementById("close-more-menu-btn");
+    const logoutBtn = document.getElementById("logout-btn");
+
+    const goCreateQuizBtn = document.getElementById("go-create-quiz-btn");
+
+    const pwModal = document.getElementById("pw-modal");
+    const closePwModalX = document.getElementById("close-pw-modal-x");
+    const cancelPwModalBtn = document.getElementById("cancel-pw-modal-btn");
     const changePwForm = document.getElementById("change-pw-form");
     const changeMsg = document.getElementById("change-msg");
-    const loggedUserInfo = document.getElementById("logged-user-info");
-    const plainWarning = document.getElementById("plain-warning");
-    const logoutBtn = document.getElementById("logout-btn");
+
+    // 메인 화면 표시 함수
+    function showMainScreen(user) {
+      currentUser = user;
+      userNameDisplay.textContent = `${user.name} 님`;
+      userIdDisplay.textContent = `ID: ${user.login_id}`;
+      userLevelBadge.textContent = `Level: ${user.access_level}`;
+      plainNotice.classList.toggle("hidden", !!user.isEncrypted);
+
+      loginBox.classList.add("hidden");
+      mainBox.classList.remove("hidden");
+    }
 
     // 로그인 처리
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      loginMsg.textContent = "확인 중...";
+      loginMsg.textContent = "로그인 확인 중... (처음 접속 시 최대 50초 소요)";
       loginMsg.className = "mt-4 text-sm text-center font-semibold text-slate-500";
+      loginSubmitBtn.disabled = true;
 
       const login_id = document.getElementById("login-id").value.trim();
       const password = document.getElementById("login-pw").value;
@@ -120,29 +220,66 @@
           return;
         }
 
-        currentLoginId = data.login_id;
-        loggedUserInfo.textContent = `${data.login_id}님 로그인됨`;
-        plainWarning.classList.toggle("hidden", data.isEncrypted);
-
-        loginBox.classList.add("hidden");
-        changePwBox.classList.remove("hidden");
-        sessionStorage.setItem("quiz_login_id", data.login_id);
+        sessionStorage.setItem("quiz_user", JSON.stringify(data));
+        loginMsg.textContent = "";
+        showMainScreen(data);
       } catch (err) {
-        loginMsg.textContent = "서버에 연결할 수 없습니다.";
+        loginMsg.textContent = "서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.";
         loginMsg.className = "mt-4 text-sm text-center font-semibold text-rose-600";
+      } finally {
+        loginSubmitBtn.disabled = false;
       }
     });
 
-    // 비밀번호 변경 처리
+    // 점 세 개(⋮) 메뉴 토글
+    moreMenuBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
+      moreMenuDropdown.classList.toggle("hidden");
+    });
+
+    closeMoreMenuBtn.addEventListener("click", () => {
+      moreMenuDropdown.classList.add("hidden");
+    });
+
+    // 임의 화면(바깥 영역) 클릭 시 점 세 개 메뉴 닫기
+    document.addEventListener("click", (e) => {
+      if (!moreMenuWrapper.contains(e.target)) {
+        moreMenuDropdown.classList.add("hidden");
+      }
+    });
+
+    // 비밀번호 변경 모달 열기/닫기
+    function openPwModal() {
+      moreMenuDropdown.classList.add("hidden");
+      changeMsg.textContent = "";
+      changePwForm.reset();
+      pwModal.classList.remove("hidden");
+    }
+    function closePwModal() {
+      pwModal.classList.add("hidden");
+    }
+
+    openPwModalBtn.addEventListener("click", openPwModal);
+    closePwModalX.addEventListener("click", closePwModal);
+    cancelPwModalBtn.addEventListener("click", closePwModal);
+
+    // 모달 바깥(어두운 배경) 클릭 시 닫기
+    pwModal.addEventListener("click", (e) => {
+      if (e.target === pwModal) closePwModal();
+    });
+
+    // 비밀번호 변경 저장
     changePwForm.addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!currentUser) return;
+
       const current_password = document.getElementById("current-pw").value;
       const new_password = document.getElementById("new-pw").value;
       const new_password_confirm = document.getElementById("new-pw-confirm").value;
 
       if (new_password !== new_password_confirm) {
         changeMsg.textContent = "새 비밀번호가 서로 일치하지 않습니다.";
-        changeMsg.className = "mt-4 text-sm text-center font-semibold text-rose-600";
+        changeMsg.className = "text-xs text-center font-semibold pt-1 text-rose-600";
         return;
       }
 
@@ -150,32 +287,50 @@
         const res = await fetch(`${API_BASE}/api/change-password`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ login_id: currentLoginId, current_password, new_password })
+          body: JSON.stringify({
+            login_id: currentUser.login_id,
+            current_password,
+            new_password
+          })
         });
         const data = await res.json();
 
         changeMsg.textContent = data.message;
-        changeMsg.className = `mt-4 text-sm text-center font-semibold ${data.ok ? "text-emerald-600" : "text-rose-600"}`;
+        changeMsg.className = `text-xs text-center font-semibold pt-1 ${data.ok ? "text-emerald-600" : "text-rose-600"}`;
+
         if (data.ok) {
-          plainWarning.classList.add("hidden");
-          changePwForm.reset();
+          currentUser.isEncrypted = true;
+          sessionStorage.setItem("quiz_user", JSON.stringify(currentUser));
+          plainNotice.classList.add("hidden");
+          setTimeout(closePwModal, 900);
         }
       } catch (err) {
         changeMsg.textContent = "서버 오류가 발생했습니다.";
-        changeMsg.className = "mt-4 text-sm text-center font-semibold text-rose-600";
+        changeMsg.className = "text-xs text-center font-semibold pt-1 text-rose-600";
       }
+    });
+
+    // 퀴즈 생성 버튼 -> 기존 index.html 이동
+    goCreateQuizBtn.addEventListener("click", () => {
+      window.location.href = "index.html";
     });
 
     // 로그아웃
     logoutBtn.addEventListener("click", () => {
-      sessionStorage.removeItem("quiz_login_id");
-      currentLoginId = "";
-      changePwBox.classList.add("hidden");
+      sessionStorage.removeItem("quiz_user");
+      currentUser = null;
+      moreMenuDropdown.classList.add("hidden");
+      mainBox.classList.add("hidden");
       loginBox.classList.remove("hidden");
       loginForm.reset();
       loginMsg.textContent = "";
-      changeMsg.textContent = "";
     });
+
+    // 새로고침 시 세션 유지
+    const saved = sessionStorage.getItem("quiz_user");
+    if (saved) {
+      try { showMainScreen(JSON.parse(saved)); } catch {}
+    }
   </script>
 </body>
 </html>
