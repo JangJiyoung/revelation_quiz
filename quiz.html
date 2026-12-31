@@ -829,6 +829,11 @@
     const closeAnswerModalBtn = document.getElementById("close-answer-modal-btn");
     const answerTableBody = document.getElementById("answer-table-body");
 
+    const API_BASE = "https://revelation-quiz-api.onrender.com";
+
+    // 기본은 빈 배열로 시작하고, 로그인한 사용자의 access_level 조건으로 DB에서 불러옵니다.
+    let allTargets = [];
+    
     answerTableBody.innerHTML = REVELATION_DATA.map((item) => `
       <tr class="even:bg-slate-50">
         <td class="py-2 px-3 border border-slate-200 font-bold text-center text-slate-700">${item.chapter}</td>
@@ -842,13 +847,53 @@
       if (e.target === answerModal) answerModal.classList.add("hidden");
     });
 
+    async function loadTargetsFromServer() {
+      const saved = sessionStorage.getItem("quiz_user");
+      if (!saved) {
+        // 비로그인 상태로 출제자 화면에 직접 접근한 경우 기본 목록 사용
+        allTargets = [...DEFAULT_TARGETS];
+        renderTargetCheckboxes();
+        return;
+      }
+    
+      let user = null;
+      try { user = JSON.parse(saved); } catch {}
+      if (!user || !user.login_id) {
+        allTargets = [...DEFAULT_TARGETS];
+        renderTargetCheckboxes();
+        return;
+      }
+    
+      targetDropdownLabel.textContent = "대상자 목록 불러오는 중...";
+    
+      try {
+        const res = await fetch(`${API_BASE}/api/targets?login_id=${encodeURIComponent(user.login_id)}`);
+        const data = await res.json();
+    
+        if (data.ok && Array.isArray(data.targets)) {
+          allTargets = data.targets;
+          selectedTargets.clear();
+          renderTargetCheckboxes();
+        } else {
+          alert(data.message || "대상자 목록을 불러오지 못했습니다.");
+          allTargets = [...DEFAULT_TARGETS];
+          renderTargetCheckboxes();
+        }
+      } catch (err) {
+        console.error(err);
+        alert("서버 연결 오류로 대상자 목록을 불러오지 못했습니다.");
+        allTargets = [...DEFAULT_TARGETS];
+        renderTargetCheckboxes();
+      }
+    }
+    
     // 초기화: URL 파라미터 확인
     function init() {
-      renderTargetCheckboxes();
       const params = new URLSearchParams(window.location.search);
       const quizId = params.get("quiz");
       const encodedData = params.get("data");
-
+    
+      // 응시자 링크로 접속한 경우 (로그인 불필요)
       if (encodedData) {
         const decoded = decodeQuizData(encodedData);
         if (decoded && decoded.questionIds && decoded.targets) {
@@ -863,6 +908,9 @@
           return;
         }
       }
+    
+      // 출제자 모드일 때 DB에서 권한별 대상자 불러오기
+      loadTargetsFromServer();
     }
 
     init();
