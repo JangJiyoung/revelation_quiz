@@ -4,16 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>원탑 장년회</title>
+
+  <!-- 홈 화면 바로가기(PWA) 및 아이콘 설정 -->
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="./icon.png" />
+  <link rel="apple-touch-icon" href="./icon.png" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="원탑 장년" />
+
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Noto Sans KR', sans-serif; }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50 text-slate-800 flex items-center justify-center p-4">
+<!-- min-h-[100dvh]로 모바일 주소창을 제외한 정확한 화면 정중앙 정렬 -->
+<body class="min-h-[100dvh] bg-gradient-to-br from-slate-50 via-white to-sky-50 text-slate-800 flex items-center justify-center p-4">
 
   <!-- 1. 로그인 화면 -->
-  <div id="login-box" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-8">
+  <div id="login-box" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-8 my-auto">
     <div class="text-center mb-8 mt-2">
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">원탑 장년회</h1>
     </div>
@@ -39,7 +51,7 @@
   </div>
 
   <!-- 2. 로그인 후 앱 컨테이너 -->
-  <div id="app-shell" class="hidden bg-white w-full max-w-sm min-h-[600px] rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden flex flex-col">
+  <div id="app-shell" class="hidden bg-white w-full max-w-sm min-h-[600px] rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden flex flex-col my-auto">
 
     <!-- 공통 상단 헤더 -->
     <header class="relative flex items-center justify-between px-4 h-16 border-b-2 border-slate-200 bg-white shrink-0">
@@ -163,7 +175,22 @@
     </main>
   </div>
 
-  <!-- 3. 당일 시험 선택 모달 -->
+  <!-- 3. 개선된 안내 모달 (응시할 시험 없음 / 준비 중) -->
+  <div id="notice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
+      <div id="notice-icon" class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-50 text-3xl flex items-center justify-center">
+        📭
+      </div>
+      <h3 id="notice-title" class="text-lg font-extrabold text-slate-900 mb-1.5">안내</h3>
+      <p id="notice-desc" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <button id="close-notice-btn" type="button"
+        class="w-full h-11 rounded-xl bg-indigo-600 text-white text-sm font-extrabold hover:bg-indigo-700 active:scale-[0.98] transition">
+        확인
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. 당일 시험 선택 모달 -->
   <div id="exam-list-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -178,7 +205,7 @@
     </div>
   </div>
 
-  <!-- 4. 비밀번호 변경 모달 -->
+  <!-- 5. 비밀번호 변경 모달 -->
   <div id="pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -217,7 +244,7 @@
     </div>
   </div>
 
-  <!-- 5. 회원정보 모달 -->
+  <!-- 6. 회원정보 모달 -->
   <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -278,6 +305,12 @@
     const btnTakeExam = document.getElementById("btn-take-exam");
     const examBadge = document.getElementById("exam-badge");
 
+    const noticeModal = document.getElementById("notice-modal");
+    const noticeIcon = document.getElementById("notice-icon");
+    const noticeTitle = document.getElementById("notice-title");
+    const noticeDesc = document.getElementById("notice-desc");
+    const closeNoticeBtn = document.getElementById("close-notice-btn");
+
     const examListModal = document.getElementById("exam-list-modal");
     const examListContainer = document.getElementById("exam-list-container");
     const closeExamModalX = document.getElementById("close-exam-modal-x");
@@ -293,7 +326,20 @@
     const closeInfoModalX = document.getElementById("close-info-modal-x");
     const closeInfoModalBtn = document.getElementById("close-info-modal-btn");
 
-    // member_id(= login_id) 기준 당일 미응시 시험 조회
+    // 개선된 커스텀 안내 모달
+    function showNotice(title, desc, icon = "📭") {
+      noticeIcon.textContent = icon;
+      noticeTitle.textContent = title;
+      noticeDesc.innerHTML = desc;
+      noticeModal.classList.remove("hidden");
+    }
+    const closeNotice = () => noticeModal.classList.add("hidden");
+    closeNoticeBtn.addEventListener("click", closeNotice);
+    noticeModal.addEventListener("click", (e) => {
+      if (e.target === noticeModal) closeNotice();
+    });
+
+    // 당일 미응시 시험 조회
     async function loadMyTodayQuizzes(memberId) {
       if (!memberId) return;
       try {
@@ -371,9 +417,14 @@
       }
     });
 
+    // 시험응시 버튼 클릭
     btnTakeExam.addEventListener("click", () => {
       if (todayQuizzes.length === 0) {
-        alert("오늘 응시할 미완료 시험이 없습니다.");
+        showNotice(
+          "오늘의 시험이 없습니다",
+          "현재 응시할 미완료 시험이 없습니다.<br>출제자가 문제를 등록하면 알림 배지가 표시됩니다.",
+          "📭"
+        );
         return;
       }
       if (todayQuizzes.length === 1) {
@@ -401,7 +452,9 @@
     btnOpenQuizMenu.addEventListener("click", () => showView("quiz-menu"));
 
     document.querySelectorAll(".coming-soon-btn").forEach((btn) => {
-      btn.addEventListener("click", () => alert(`${btn.dataset.coming} 기능은 준비 중입니다.`));
+      btn.addEventListener("click", () => {
+        showNotice(`${btn.dataset.coming} 준비 중`, "해당 기능은 현재 준비 중입니다.<br>조금만 기다려 주세요!", "🛠️");
+      });
     });
 
     moreMenuBtn.addEventListener("click", (e) => {
