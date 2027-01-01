@@ -490,11 +490,6 @@
             created_by: savedUser.login_id || ""
           })
         });
-        const data = await res.json();
-        if (!data.ok) {
-          alert("DB 저장 실패: " + (data.message || ""));
-          return;
-        }
 
         const data = await res.json();
         if (!data.ok) {
