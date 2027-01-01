@@ -12,7 +12,7 @@
 </head>
 <body class="min-h-[100dvh] bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-slate-800 flex flex-col">
 
-  <!-- 메인 화면과 동일한 높이(h-16)의 상단 고정 헤더 -->
+  <!-- 상단 고정 헤더 -->
   <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs shrink-0">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="index.html" aria-label="메인으로 돌아가기"
@@ -24,7 +24,6 @@
       <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate px-2">
         📖 계시록 암송 훈련
       </h1>
-      <!-- 우측 대칭용 빈 공간 -->
       <div class="w-10 h-10 -mr-2 shrink-0"></div>
     </div>
   </header>
@@ -32,13 +31,13 @@
   <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:py-8">
     <div class="text-center mb-5 sm:mb-6">
       <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">성경절 괄호넣기 퀴즈</h2>
-      <p class="text-xs sm:text-sm text-slate-500 mt-1">
-        범위와 난이도를 설정해 문제를 생성하고 빈칸을 채워보세요.
+      <p id="header-subtitle" class="text-xs sm:text-sm text-slate-500 mt-1">
+        범위와 난이도, 응시 대상자를 설정해 문제를 생성하고 배정하세요.
       </p>
     </div>
 
-    <!-- 1. 범위 및 난이도 설정 카드 -->
-    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 mb-6">
+    <!-- 1. 범위, 난이도, 대상자 설정 카드 (출제자 모드) -->
+    <section id="setup-section" class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 mb-6">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
         <!-- 시작 범위 -->
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
@@ -63,6 +62,41 @@
         </div>
       </div>
 
+      <!-- 응시 대상자 선택 드롭다운 -->
+      <div class="relative mb-5" id="target-dropdown-wrapper">
+        <label class="block text-xs font-extrabold text-slate-700 mb-2">응시 대상자 지정 (선택 시 DB에 시험 배정)</label>
+        <button id="target-dropdown-btn" type="button" aria-expanded="false"
+          class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white flex items-center justify-between gap-2 text-left hover:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
+          <span id="target-dropdown-label" class="truncate text-sm font-semibold text-slate-500">
+            대상자 목록 불러오는 중...
+          </span>
+          <svg id="target-dropdown-arrow" class="w-5 h-5 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+          </svg>
+        </button>
+
+        <div id="target-dropdown-panel" class="hidden absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4">
+          <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+            <span id="selected-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-700">
+              0명 선택됨
+            </span>
+            <div class="flex gap-2">
+              <button id="select-all-targets-btn" type="button" class="text-xs font-semibold text-emerald-600 hover:underline">전체 선택</button>
+              <span class="text-slate-300">|</span>
+              <button id="deselect-all-targets-btn" type="button" class="text-xs font-semibold text-slate-500 hover:underline">전체 해제</button>
+            </div>
+          </div>
+
+          <div id="target-checkbox-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-52 overflow-y-auto pr-1 mb-3"></div>
+
+          <div class="flex justify-end pt-2 border-t border-slate-100">
+            <button id="close-target-dropdown-btn" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700">
+              선택 완료
+            </button>
+          </div>
+        </div>
+      </div>
+
       <!-- 난이도 (가운데 정렬) & 문제 생성 버튼 -->
       <div class="flex flex-col items-center gap-4 pt-4 border-t border-slate-100">
         <div class="flex flex-wrap justify-center gap-2.5 w-full">
@@ -77,16 +111,31 @@
         </div>
 
         <button id="generate-btn" type="button"
-          class="w-full sm:w-56 h-12 px-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold shadow-md hover:opacity-95 active:scale-[0.98] transition">
-          문제 생성
+          class="w-full sm:w-64 h-12 px-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+          문제 생성 및 배정
         </button>
       </div>
+    </section>
+
+    <!-- 2. 생성 완료 안내 카드 (배정 완료 후 표시) -->
+    <section id="create-complete-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8 text-center mb-6">
+      <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 px-6 py-10 mb-6">
+        <p id="complete-desc" class="text-lg sm:text-xl font-bold text-emerald-800 leading-relaxed">
+          암송 퀴즈가 생성되고<br />
+          대상자별로 배정되었습니다.
+        </p>
+      </div>
+
+      <button id="confirm-complete-btn" type="button"
+        class="w-full sm:w-56 h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold shadow-md active:scale-[0.98] transition">
+        확인 (메인으로)
+      </button>
     </section>
 
     <!-- 상태/점수 알림 -->
     <div id="status-msg" class="hidden text-center text-sm font-bold py-3 px-4 mb-5 rounded-xl"></div>
 
-    <!-- 2. 퀴즈 문제 영역 -->
+    <!-- 3. 퀴즈 문제 영역 (응시자 모드 / 개인 연습) -->
     <section id="quiz-section" class="hidden space-y-4">
       <div id="verses-container" class="space-y-4"></div>
 
@@ -106,7 +155,7 @@
       </div>
     </section>
 
-    <!-- 3. 원문 보기 영역 -->
+    <!-- 4. 원문 보기 영역 -->
     <section id="origin-section" class="hidden mt-6 bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-6">
       <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
         <h2 class="text-base font-extrabold text-slate-800">📜 선택한 범위 원문</h2>
@@ -174,10 +223,26 @@
 
     const BOUND_NOUNS = new Set(["자", "자들", "것", "것들", "일", "때", "곳", "이", "이들", "바", "줄", "수"]);
 
+    const setupSection = document.getElementById("setup-section");
+    const createCompleteCard = document.getElementById("create-complete-card");
+    const confirmCompleteBtn = document.getElementById("confirm-complete-btn");
+    const headerSubtitle = document.getElementById("header-subtitle");
+
     const startChapterEl = document.getElementById("start-chapter");
     const endChapterEl = document.getElementById("end-chapter");
     const startVerseEl = document.getElementById("start-verse");
     const endVerseEl = document.getElementById("end-verse");
+
+    const targetDropdownWrapper = document.getElementById("target-dropdown-wrapper");
+    const targetDropdownBtn = document.getElementById("target-dropdown-btn");
+    const targetDropdownLabel = document.getElementById("target-dropdown-label");
+    const targetDropdownArrow = document.getElementById("target-dropdown-arrow");
+    const targetDropdownPanel = document.getElementById("target-dropdown-panel");
+    const selectedCountBadge = document.getElementById("selected-count-badge");
+    const targetCheckboxGrid = document.getElementById("target-checkbox-grid");
+    const selectAllTargetsBtn = document.getElementById("select-all-targets-btn");
+    const deselectAllTargetsBtn = document.getElementById("deselect-all-targets-btn");
+    const closeTargetDropdownBtn = document.getElementById("close-target-dropdown-btn");
 
     const generateBtn = document.getElementById("generate-btn");
     const statusMsg = document.getElementById("status-msg");
@@ -190,8 +255,11 @@
     const originContainer = document.getElementById("origin-container");
     const closeOriginBtn = document.getElementById("close-origin-btn");
 
+    let allTargetMembers = [];
+    let selectedTargetIds = new Set();
     let currentVerses = [];
     let currentLevel = 1;
+    let activeQuizCode = null; // 배정된 시험으로 응시 중일 때 값 존재
 
     for (let ch = 1; ch <= 22; ch++) {
       startChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
@@ -226,6 +294,86 @@
       else if (type === "success") statusMsg.classList.add("bg-emerald-50", "text-emerald-700", "border", "border-emerald-200");
       else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
     }
+
+    // 대상자 드롭다운 관리
+    function updateTargetSummary() {
+      const selected = allTargetMembers.filter((m) => selectedTargetIds.has(m.member_id));
+      const count = selected.length;
+      selectedCountBadge.textContent = `${count}명 선택됨`;
+
+      if (count === 0) {
+        targetDropdownLabel.textContent = `대상자 선택 안함 (개인 연습용)`;
+        targetDropdownLabel.className = "truncate text-sm font-semibold text-slate-500";
+      } else if (count <= 3) {
+        targetDropdownLabel.textContent = `${selected.map((m) => m.name).join(", ")} (${count}명)`;
+        targetDropdownLabel.className = "truncate text-sm font-bold text-emerald-700";
+      } else {
+        targetDropdownLabel.textContent = `${selected.slice(0, 3).map((m) => m.name).join(", ")} 외 ${count - 3}명 (${count}명)`;
+        targetDropdownLabel.className = "truncate text-sm font-bold text-emerald-700";
+      }
+    }
+
+    function renderTargetCheckboxes() {
+      if (allTargetMembers.length === 0) {
+        targetCheckboxGrid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-3">조회된 대상자가 없습니다.</p>`;
+        updateTargetSummary();
+        return;
+      }
+
+      targetCheckboxGrid.innerHTML = allTargetMembers.map((m) => {
+        const checked = selectedTargetIds.has(m.member_id);
+        const cls = checked
+          ? "bg-emerald-50 border-emerald-300 text-emerald-800"
+          : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
+        return `
+          <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors ${cls}">
+            <input type="checkbox" class="target-checkbox accent-emerald-600" value="${m.member_id}" ${checked ? "checked" : ""} />
+            <span class="truncate">${m.name}</span>
+          </label>
+        `;
+      }).join("");
+
+      targetCheckboxGrid.querySelectorAll(".target-checkbox").forEach((cb) => {
+        cb.addEventListener("change", (e) => {
+          const id = e.target.value;
+          const label = e.target.closest("label");
+          if (e.target.checked) {
+            selectedTargetIds.add(id);
+            label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-emerald-50 border-emerald-300 text-emerald-800";
+          } else {
+            selectedTargetIds.delete(id);
+            label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
+          }
+          updateTargetSummary();
+        });
+      });
+      updateTargetSummary();
+    }
+
+    targetDropdownBtn.addEventListener("click", () => {
+      const isHidden = targetDropdownPanel.classList.contains("hidden");
+      targetDropdownPanel.classList.toggle("hidden", !isHidden);
+      targetDropdownArrow.classList.toggle("rotate-180", isHidden);
+    });
+    closeTargetDropdownBtn.addEventListener("click", () => {
+      targetDropdownPanel.classList.add("hidden");
+      targetDropdownArrow.classList.remove("rotate-180");
+    });
+    document.addEventListener("click", (e) => {
+      if (!targetDropdownWrapper.contains(e.target)) {
+        targetDropdownPanel.classList.add("hidden");
+        targetDropdownArrow.classList.remove("rotate-180");
+      }
+    });
+
+    selectAllTargetsBtn.addEventListener("click", () => {
+      allTargetMembers.forEach((m) => selectedTargetIds.add(m.member_id));
+      renderTargetCheckboxes();
+    });
+    deselectAllTargetsBtn.addEventListener("click", () => {
+      selectedTargetIds.clear();
+      renderTargetCheckboxes();
+    });
 
     function normalizeNoSpace(str) { return (str || "").replace(/[\s·.,]/g, "").trim(); }
     function normalizeSpaces(str) { return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -327,54 +475,101 @@
       gradeBtn.disabled = false;
     }
 
+    async function fetchAndRenderVerses(sCh, sVs, eCh, eVs, level) {
+      setStatus("성경 본문을 불러오는 중...", "info");
+      try {
+        const res = await fetch(`${API_BASE}/api/verses?startChapter=${sCh}&startVerse=${sVs}&endChapter=${eCh}&endVerse=${eVs}`);
+        const data = await res.json();
+
+        if (!data.ok || !data.verses || data.verses.length === 0) {
+          setStatus(data.message || "해당 범위의 성경 구절이 없습니다.", "error");
+          quizSection.classList.add("hidden");
+          return false;
+        }
+
+        currentVerses = data.verses;
+        currentLevel = level;
+        renderQuiz(currentVerses, currentLevel);
+        setStatus(`계 ${sCh}:${sVs} ~ ${eCh}:${eVs} (${currentVerses.length}절, Level-${currentLevel})`, "success");
+        return true;
+      } catch (err) {
+        console.error(err);
+        setStatus("서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", "error");
+        return false;
+      }
+    }
+
+    // [문제 생성 및 배정] 버튼
     generateBtn.addEventListener("click", async () => {
       const sCh = Number(startChapterEl.value);
       const sVs = Number(startVerseEl.value);
       const eCh = Number(endChapterEl.value);
       const eVs = Number(endVerseEl.value);
-      currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
+      const level = Number(document.querySelector('input[name="level"]:checked').value);
 
       if (sCh > eCh || (sCh === eCh && sVs > eVs)) {
         setStatus("시작 범위가 끝 범위보다 클 수 없습니다.", "error");
         return;
       }
 
-      setStatus("성경 본문을 불러오는 중...", "info");
-      generateBtn.disabled = true;
+      // 대상자를 선택했으면 DB(quiz_assignments)에 배정
+      if (selectedTargetIds.size > 0) {
+        const quizCode = "m_" + Date.now();
+        const baseUrl = window.location.origin + window.location.pathname;
+        const quizUrl = `${baseUrl}?quiz=${quizCode}&sCh=${sCh}&sVs=${sVs}&eCh=${eCh}&eVs=${eVs}&lv=${level}`;
+        const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
 
-      try {
-        const res = await fetch(`${API_BASE}/api/verses?startChapter=${sCh}&startVerse=${sVs}&endChapter=${eCh}&endVerse=${eVs}`);
-        const data = await res.json();
+        generateBtn.disabled = true;
+        generateBtn.textContent = "배정 저장 중...";
 
-        if (!data.ok) {
-          setStatus(data.message || "본문 조회에 실패했습니다.", "error");
-          return;
-        }
-        if (!data.verses || data.verses.length === 0) {
-          setStatus("해당 범위의 성경 구절이 없습니다.", "error");
+        try {
+          const res = await fetch(`${API_BASE}/api/quiz/assign`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              quiz_code: quizCode,
+              quiz_url: quizUrl,
+              target_ids: Array.from(selectedTargetIds),
+              created_by: savedUser.login_id || ""
+            })
+          });
+          const data = await res.json();
+          if (!data.ok) {
+            setStatus("DB 배정 실패: " + (data.message || ""), "error");
+            return;
+          }
+
+          setupSection.classList.add("hidden");
           quizSection.classList.add("hidden");
-          return;
+          statusMsg.classList.add("hidden");
+          createCompleteCard.classList.remove("hidden");
+        } catch (err) {
+          console.error(err);
+          setStatus("서버 연결 오류로 배정하지 못했습니다.", "error");
+        } finally {
+          generateBtn.disabled = false;
+          generateBtn.textContent = "문제 생성 및 배정";
         }
-
-        currentVerses = data.verses;
-        renderQuiz(currentVerses, currentLevel);
-        setStatus(`계 ${sCh}:${sVs} ~ ${eCh}:${eVs} (${currentVerses.length}절, Level-${currentLevel}) 문제가 생성되었습니다.`, "success");
-      } catch (err) {
-        console.error(err);
-        setStatus("서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", "error");
-      } finally {
+      } else {
+        // 대상자를 선택하지 않았으면 바로 개인 연습용으로 출제
+        generateBtn.disabled = true;
+        await fetchAndRenderVerses(sCh, sVs, eCh, eVs, level);
         generateBtn.disabled = false;
       }
     });
 
+    confirmCompleteBtn.addEventListener("click", () => {
+      window.location.href = "index.html";
+    });
+
     reshuffleBtn.addEventListener("click", () => {
       if (currentVerses.length === 0) return;
-      currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
       renderQuiz(currentVerses, currentLevel);
       setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
     });
 
-    gradeBtn.addEventListener("click", () => {
+    // 채점하기 (배정된 시험일 경우 DB에 점수·완료 여부 저장)
+    gradeBtn.addEventListener("click", async () => {
       const inputs = document.querySelectorAll(".cloze-input");
       let correct = 0;
 
@@ -406,9 +601,31 @@
         inp.disabled = true;
       });
 
-      const score = inputs.length ? Math.round((correct / inputs.length) * 100) : 0;
-      setStatus(`채점 완료! ${score}점 (${correct} / ${inputs.length}개 정답)`, score >= 80 ? "success" : "info");
+      const total = inputs.length;
+      const score = total ? Math.round((correct / total) * 100) : 0;
+      setStatus(`채점 완료! ${score}점 (${correct} / ${total}개 정답)`, score >= 80 ? "success" : "info");
       gradeBtn.disabled = true;
+
+      // 배정된 시험인 경우 DB에 완료 및 점수 저장
+      const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
+      if (activeQuizCode && savedUser.login_id) {
+        try {
+          await fetch(`${API_BASE}/api/quiz/complete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              quiz_code: activeQuizCode,
+              member_id: savedUser.login_id,
+              score,
+              correct_count: correct,
+              total_count: total
+            })
+          });
+        } catch (err) {
+          console.error("응시 결과 DB 저장 오류:", err);
+        }
+      }
+
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
@@ -429,6 +646,52 @@
       originSection.classList.add("hidden");
       showOriginBtn.textContent = "원문 보기";
     });
+
+    // 출제자용 대상자 목록 로드
+    async function loadTargetsFromServer() {
+      const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
+      if (!savedUser.login_id) {
+        targetDropdownLabel.textContent = "로그인 필요 (개인 연습만 가능)";
+        return;
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/targets?login_id=${encodeURIComponent(savedUser.login_id)}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.target_members)) {
+          allTargetMembers = data.target_members;
+          renderTargetCheckboxes();
+        } else {
+          targetDropdownLabel.textContent = "대상자 없음 (개인 연습 가능)";
+        }
+      } catch (err) {
+        console.error(err);
+        targetDropdownLabel.textContent = "대상자 조회 실패";
+      }
+    }
+
+    // 초기화: URL에 quiz 파라미터가 있으면 응시자 모드로 바로 시작
+    function init() {
+      const params = new URLSearchParams(window.location.search);
+      const quizCode = params.get("quiz");
+      const sCh = Number(params.get("sCh"));
+      const sVs = Number(params.get("sVs"));
+      const eCh = Number(params.get("eCh"));
+      const eVs = Number(params.get("eVs"));
+      const lv = Number(params.get("lv")) || 1;
+
+      if (quizCode && sCh && sVs && eCh && eVs) {
+        activeQuizCode = quizCode;
+        setupSection.classList.add("hidden");
+        headerSubtitle.textContent = "응시자 모드: 빈칸을 채우고 [채점하기]를 눌러 제출하세요.";
+        fetchAndRenderVerses(sCh, sVs, eCh, eVs, lv);
+        return;
+      }
+
+      loadTargetsFromServer();
+    }
+
+    init();
   </script>
 </body>
 </html>
