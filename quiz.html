@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>계시록 장별 제목 퀴즈 앱</title>
+  <title>계시록 장별 제목 퀴즈</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
@@ -29,25 +29,28 @@
     }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-sky-50 text-slate-800">
+<body class="min-h-[100dvh] bg-gradient-to-br from-indigo-50 via-white to-sky-50 text-slate-800 flex flex-col">
 
-  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
-    <!-- 헤더 -->
-    <header class="text-center mb-6 sm:mb-8 relative">
-      <a href="index.html"
-        class="absolute left-0 top-1 text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-xs transition">
-        ← 메인
+  <!-- 메인 화면과 동일한 높이(h-16)의 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs shrink-0">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" aria-label="메인으로 돌아가기"
+        class="w-10 h-10 -ml-2 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
       </a>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold mb-2">
-        📖 계시록 23장 암송 챌린지
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        계시록 장별 제목 퀴즈
+      <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate px-2">
+        📖 계시록 장별 제목 퀴즈
       </h1>
-      <p id="header-subtitle" class="text-sm sm:text-base text-slate-500 mt-1">
-        출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.
-      </p>
-    </header>
+      <div class="w-10 h-10 -mr-2 shrink-0"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:py-8">
+    <p id="header-subtitle" class="text-center text-sm sm:text-base text-slate-500 mb-5 sm:mb-6">
+      출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.
+    </p>
 
     <!-- 관리자 / 출제자 영역 -->
     <section id="admin-section" class="space-y-6">
@@ -205,7 +208,7 @@
         <div id="participant-ranking-container"></div>
       </div>
     </section>
-  </div>
+  </main>
 
   <!-- 본인 확인 모달 -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -283,7 +286,7 @@
       { id: 23, chapter: "계 22장", title: "생명나무가 있는 거룩한 성" }
     ];
 
-    let allTargetMembers = []; // [{ member_id, name }]
+    let allTargetMembers = [];
     let selectedTargetIds = new Set();
     let currentQuiz = null;
     let currentUserName = "";
@@ -444,7 +447,6 @@
       renderTargetCheckboxes();
     });
 
-    // 문제 생성 & DB(quiz_assignments) 저장
     createQuizBtn.addEventListener("click", async () => {
       const count = parseInt(questionCountSelect.value, 10);
       const pickedMembers = selectedTargetIds.size > 0
@@ -690,7 +692,6 @@
         retryWrongBtn.classList.remove("hidden");
       }
 
-      // 첫 응시 결과만 DB에 저장 (틀린 문제 다시 도전은 연습용)
       if (!isRetryMode && currentQuiz?.id && currentMemberId) {
         try {
           await fetch(`${API_BASE}/api/quiz/complete`, {
