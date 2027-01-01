@@ -31,7 +31,7 @@
 </head>
 <body class="min-h-[100dvh] bg-gradient-to-br from-indigo-50 via-white to-sky-50 text-slate-800 flex flex-col">
 
-  <!-- 메인 화면과 동일한 높이(h-16)의 상단 고정 헤더 -->
+  <!-- 상단 고정 헤더 -->
   <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs shrink-0">
     <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
       <a href="index.html" aria-label="메인으로 돌아가기"
@@ -54,7 +54,8 @@
 
     <!-- 관리자 / 출제자 영역 -->
     <section id="admin-section" class="space-y-6">
-      <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
+      <!-- 1. 퀴즈 출제 설정 카드 -->
+      <div id="create-form-card" class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
         <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-5">
           <h2 class="text-lg font-bold text-slate-800">🛠️ 퀴즈 출제 설정</h2>
           <button id="open-answer-modal-btn" type="button" class="text-xs sm:text-sm font-semibold text-indigo-600 hover:text-indigo-800 bg-indigo-50 px-3 py-1.5 rounded-lg transition">
@@ -124,31 +125,25 @@
             </button>
           </div>
         </div>
-
-        <div id="generated-link-box" class="hidden mt-6 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
-            <p class="text-sm font-bold text-indigo-900">
-              ✅ 퀴즈가 생성되고 대상자별로 DB에 배정되었습니다!
-            </p>
-            <span id="generated-quiz-meta" class="text-xs font-semibold text-indigo-600"></span>
-          </div>
-          <div class="flex flex-col sm:flex-row gap-2">
-            <input id="generated-url-input" type="text" readonly
-              class="flex-1 h-10 px-3 rounded-lg bg-white border border-indigo-200 text-xs sm:text-sm text-slate-700 focus:outline-none" />
-            <div class="flex gap-2">
-              <button id="copy-url-btn" type="button" class="flex-1 sm:flex-none px-4 h-10 rounded-lg bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700 transition">
-                URL 복사
-              </button>
-              <button id="preview-quiz-btn" type="button" class="flex-1 sm:flex-none px-4 h-10 rounded-lg bg-emerald-600 text-white text-sm font-bold hover:bg-emerald-700 transition">
-                이 링크로 바로 응시
-              </button>
-            </div>
-          </div>
-        </div>
       </div>
 
-      <!-- 실시간 순위표 (DB 연동) -->
-      <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
+      <!-- 2. 생성 완료 안내 화면 (시안 적용) -->
+      <div id="create-complete-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8 text-center animate-bounce-in">
+        <div class="rounded-2xl border-2 border-indigo-400 bg-indigo-50/70 px-6 py-10 mb-6">
+          <p class="text-lg sm:text-xl font-bold text-indigo-800 leading-relaxed">
+            퀴즈가 생성되고<br />
+            대상자별로 배정되었습니다.
+          </p>
+        </div>
+
+        <button id="confirm-complete-btn" type="button"
+          class="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold shadow-md active:scale-[0.98] transition">
+          확인
+        </button>
+      </div>
+
+      <!-- 3. 실시간 점수 및 순위 (생성 완료 후에만 표시) -->
+      <div id="admin-ranking-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-800">🏆 실시간 점수 및 순위</h2>
           <button id="refresh-ranking-btn" type="button" class="text-xs font-semibold text-slate-500 hover:text-indigo-600">
@@ -156,7 +151,7 @@
           </button>
         </div>
         <div id="admin-ranking-container" class="text-sm text-slate-500 text-center py-6">
-          문제를 생성하거나 응시 결과가 제출되면 순위가 여기에 표시됩니다.
+          아직 제출된 응시 결과가 없습니다.
         </div>
       </div>
     </section>
@@ -311,6 +306,11 @@
     }
 
     const adminSection = document.getElementById("admin-section");
+    const createFormCard = document.getElementById("create-form-card");
+    const createCompleteCard = document.getElementById("create-complete-card");
+    const confirmCompleteBtn = document.getElementById("confirm-complete-btn");
+    const adminRankingCard = document.getElementById("admin-ranking-card");
+
     const participantSection = document.getElementById("participant-section");
     const headerSubtitle = document.getElementById("header-subtitle");
 
@@ -327,11 +327,6 @@
 
     const questionCountSelect = document.getElementById("question-count-select");
     const createQuizBtn = document.getElementById("create-quiz-btn");
-    const generatedLinkBox = document.getElementById("generated-link-box");
-    const generatedQuizMeta = document.getElementById("generated-quiz-meta");
-    const generatedUrlInput = document.getElementById("generated-url-input");
-    const copyUrlBtn = document.getElementById("copy-url-btn");
-    const previewQuizBtn = document.getElementById("preview-quiz-btn");
 
     const nameSelectCard = document.getElementById("name-select-card");
     const participantNameSelect = document.getElementById("participant-name-select");
@@ -447,6 +442,7 @@
       renderTargetCheckboxes();
     });
 
+    // 문제 생성 & DB 저장 후 시안 화면으로 전환
     createQuizBtn.addEventListener("click", async () => {
       const count = parseInt(questionCountSelect.value, 10);
       const pickedMembers = selectedTargetIds.size > 0
@@ -497,7 +493,14 @@
         const data = await res.json();
         if (!data.ok) {
           alert("DB 저장 실패: " + (data.message || ""));
+          return;
         }
+
+        // 시안대로 출제 설정 폼을 숨기고 완료 안내 화면 + 실시간 순위표 표시
+        createFormCard.classList.add("hidden");
+        createCompleteCard.classList.remove("hidden");
+        adminRankingCard.classList.remove("hidden");
+        renderRankingFromServer(quizId, adminRankingContainer);
       } catch (err) {
         console.error(err);
         alert("서버 연결 오류로 DB에 배정하지 못했습니다.");
@@ -505,23 +508,11 @@
         createQuizBtn.disabled = false;
         createQuizBtn.textContent = "문제 생성 & URL 발급";
       }
-
-      generatedUrlInput.value = shareUrl;
-      generatedQuizMeta.textContent = `${count}문제 · 대상자 ${pickedMembers.length}명`;
-      generatedLinkBox.classList.remove("hidden");
-      renderRankingFromServer(quizId, adminRankingContainer);
     });
 
-    copyUrlBtn.addEventListener("click", () => {
-      generatedUrlInput.select();
-      navigator.clipboard?.writeText(generatedUrlInput.value).catch(() => document.execCommand("copy"));
-      copyUrlBtn.textContent = "복사됨!";
-      setTimeout(() => { copyUrlBtn.textContent = "URL 복사"; }, 1500);
-    });
-
-    previewQuizBtn.addEventListener("click", () => {
-      if (!currentQuiz) return;
-      enterParticipantMode(currentQuiz);
+    // 초록색 [확인] 버튼 클릭 시 메인 화면으로 이동
+    confirmCompleteBtn.addEventListener("click", () => {
+      window.location.href = "index.html";
     });
 
     function enterParticipantMode(quizObj) {
