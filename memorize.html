@@ -149,7 +149,7 @@
           다시 출제
         </button>
         <button id="show-origin-btn" type="button"
-          class="w-full sm:w-36 h-12 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition">
+          class="hidden w-full sm:w-36 h-12 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition">
           원문 보기
         </button>
         <a id="go-main-btn" href="index.html"
@@ -471,11 +471,19 @@
       originSection.classList.add("hidden");
       showOriginBtn.textContent = "원문 보기";
 
-      // 새 문제 표시 시 버튼 초기 상태로 복구
+      // 새 문제 표시 시 버튼 상태 설정
       gradeBtn.classList.remove("hidden");
-      reshuffleBtn.classList.remove("hidden");
+      showOriginBtn.classList.add("hidden"); // 채점 전에는 원문 보기 숨김
       goMainBtn.classList.add("hidden");
 
+      if (activeQuizCode) {
+        // 시험 응시 모드: [다시 출제] 숨김
+        reshuffleBtn.classList.add("hidden");
+      } else {
+        // 개인 연습 모드: [다시 출제] 표시
+        reshuffleBtn.classList.remove("hidden");
+      }
+      
       verses.forEach((v) => {
         const tokens = buildClozeTokens(v.content, level);
         const card = document.createElement("div");
