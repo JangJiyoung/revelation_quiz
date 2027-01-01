@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>계시록 성경절 괄호넣기 암송</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Noto Sans KR', sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-slate-800">
+
+  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
+    <!-- 헤더 -->
+    <header class="text-center mb-6 sm:mb-8 relative">
+      <a href="index.html" class="absolute left-0 top-1 text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-xs">
+        ← 메인
+      </a>
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold mb-2">
+        📖 계시록 암송 훈련
+      </div>
+      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
+        성경절 괄호넣기 퀴즈
+      </h1>
+      <p class="text-sm sm:text-base text-slate-500 mt-1">
+        범위와 난이도를 설정해 문제를 생성하고 빈칸을 채워보세요.
+      </p>
+    </header>
+
+    <!-- 1. 범위 및 난이도 설정 카드 -->
+    <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 mb-6">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
+        <!-- 시작 범위 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold text-emerald-700 mb-2">시작 범위 (장과 절)</div>
+          <div class="flex items-center gap-2">
+            <select id="start-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
+            <span class="text-sm font-bold text-slate-600">장</span>
+            <input id="start-verse" type="number" min="1" value="1" class="w-20 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+            <span class="text-sm font-bold text-slate-600">절</span>
+          </div>
+        </div>
+
+        <!-- 끝 범위 -->
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <div class="text-xs font-extrabold text-emerald-700 mb-2">끝 범위 (장과 절)</div>
+          <div class="flex items-center gap-2">
+            <select id="end-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
+            <span class="text-sm font-bold text-slate-600">장</span>
+            <input id="end-verse" type="number" min="1" value="3" class="w-20 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+            <span class="text-sm font-bold text-slate-600">절</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 난이도 & 문제 생성 버튼 -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
+        <div class="flex flex-wrap gap-2.5">
+          <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 cursor-pointer font-bold text-sm text-indigo-800">
+            <input type="radio" name="level" value="1" checked class="accent-indigo-600" />
+            Level-1 (핵심 단어 2~3개)
+          </label>
+          <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer font-bold text-sm text-amber-800">
+            <input type="radio" name="level" value="2" class="accent-amber-600" />
+            Level-2 (조사 제외 대부분)
+          </label>
+        </div>
+
+        <button id="generate-btn" type="button"
+          class="h-12 px-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+          문제 생성
+        </button>
+      </div>
+    </section>
+
+    <!-- 상태/점수 알림 -->
+    <div id="status-msg" class="hidden text-center text-sm font-bold py-3 px-4 mb-5 rounded-xl"></div>
+
+    <!-- 2. 퀴즈 문제 영역 -->
+    <section id="quiz-section" class="hidden space-y-4">
+      <div id="verses-container" class="space-y-4"></div>
+
+      <div class="flex flex-wrap justify-center gap-3 pt-4">
+        <button id="grade-btn" type="button"
+          class="w-full sm:w-48 h-12 rounded-xl bg-indigo-600 text-white font-extrabold shadow-lg hover:bg-indigo-700 transition">
+          채점하기
+        </button>
+        <button id="reshuffle-btn" type="button"
+          class="w-full sm:w-40 h-12 rounded-xl bg-amber-500 text-white font-bold shadow hover:bg-amber-600 transition">
+          다시 출제
+        </button>
+        <button id="show-origin-btn" type="button"
+          class="w-full sm:w-36 h-12 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition">
+          원문 보기
+        </button>
+      </div>
+    </section>
+
+    <!-- 3. 원문 보기 영역 -->
+    <section id="origin-section" class="hidden mt-6 bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-6">
+      <h2 class="text-base font-extrabold text-slate-800 mb-3">📜 선택한 범위 원문</h2>
+      <div id="origin-container" class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"></div>
+    </section>
+  </div>
+
+  <script>
+    const API_BASE = "https://revelation-quiz-api.onrender.com";
+
+    // 한국어 조사 목록 (긴 조사부터 우선 매칭)
+    const PARTICLES = [
+      "에게서", "에서는", "으로는", "에게는", "이라도",
+      "에게", "에서", "으로", "부터", "까지", "조차", "마저", "처럼",
+      "은", "는", "이", "가", "을", "를", "의", "에", "로", "와", "과", "도", "만", "라", "며", "고", "나", "야"
+    ];
+
+    const startChapterEl = document.getElementById("start-chapter");
+    const endChapterEl = document.getElementById("end-chapter");
+    const startVerseEl = document.getElementById("start-verse");
+    const endVerseEl = document.getElementById("end-verse");
+    const generateBtn = document.getElementById("generate-btn");
+    const statusMsg = document.getElementById("status-msg");
+    const quizSection = document.getElementById("quiz-section");
+    const versesContainer = document.getElementById("verses-container");
+    const gradeBtn = document.getElementById("grade-btn");
+    const reshuffleBtn = document.getElementById("reshuffle-btn");
+    const showOriginBtn = document.getElementById("show-origin-btn");
+    const originSection = document.getElementById("origin-section");
+    const originContainer = document.getElementById("origin-container");
+
+    let currentVerses = [];
+    let currentLevel = 1;
+
+    // 1~22장 콤보박스 생성
+    for (let ch = 1; ch <= 22; ch++) {
+      startChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
+      endChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
+    }
+
+    function setStatus(text, type = "info") {
+      statusMsg.textContent = text;
+      statusMsg.className = "text-center text-sm font-bold py-3 px-4 mb-5 rounded-xl";
+      if (type === "error") statusMsg.classList.add("bg-rose-50", "text-rose-600", "border", "border-rose-200");
+      else if (type === "success") statusMsg.classList.add("bg-emerald-50", "text-emerald-700", "border", "border-emerald-200");
+      else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
+    }
+
+    // 어절에서 [본문 단어, 조사] 분리
+    function splitWordAndParticle(word) {
+      const clean = word.trim();
+      for (const p of PARTICLES) {
+        if (clean.length > p.length && clean.endsWith(p)) {
+          return { stem: clean.slice(0, -p.length), particle: p };
+        }
+      }
+      return { stem: clean, particle: "" };
+    }
+
+    // 난이도별 괄호(빈칸) 토큰 생성
+    function buildClozeTokens(content, level) {
+      const words = content.trim().split(/\s+/);
+      const candidates = words.map((w, idx) => {
+        const { stem, particle } = splitWordAndParticle(w);
+        return { idx, stem, particle, raw: w };
+      });
+
+      if (level === 1) {
+        // Level-1: 2글자 이상 어절 중 2~3개를 무작위 선택
+        const eligible = candidates.filter((c) => c.stem.length >= 2);
+        const pickCount = Math.min(3, Math.max(2, eligible.length));
+        const shuffled = [...eligible].sort(() => Math.random() - 0.5);
+        const selectedIdx = new Set(shuffled.slice(0, pickCount).map((c) => c.idx));
+
+        return candidates.map((c) =>
+          selectedIdx.has(c.idx)
+            ? { type: "blank", answer: c.stem, suffix: c.particle }
+            : { type: "text", text: c.raw }
+        );
+      } else {
+        // Level-2: 조사는 남기고 대부분을 빈칸 처리
+        return candidates.map((c) =>
+          c.stem.length >= 1
+            ? { type: "blank", answer: c.stem, suffix: c.particle }
+            : { type: "text", text: c.raw }
+        );
+      }
+    }
+
+    // 문제 렌더링
+    function renderQuiz(verses, level) {
+      versesContainer.innerHTML = "";
+      originContainer.innerHTML = "";
+      originSection.classList.add("hidden");
+
+      verses.forEach((v) => {
+        const tokens = buildClozeTokens(v.content, level);
+        const card = document.createElement("div");
+        card.className = "bg-white rounded-2xl shadow-sm border border-slate-200 p-4 sm:p-5 leading-loose";
+
+        const header = `<div class="text-sm font-extrabold text-emerald-700 mb-2">계 ${v.chapter}장 ${v.verse}절</div>`;
+        const body = tokens.map((t) => {
+          if (t.type === "text") return `<span>${t.text}</span>`;
+          const width = Math.max(54, t.answer.length * 18);
+          return `<span class="inline-flex items-baseline whitespace-nowrap"><span class="text-slate-400 font-bold">(</span><input type="text" data-answer="${t.answer}" style="width:${width}px" class="cloze-input px-1 py-0.5 border-b-2 border-indigo-400 bg-indigo-50/50 text-center font-bold text-slate-900 focus:outline-none focus:border-indigo-700" /><span class="text-slate-400 font-bold">)</span><span class="text-slate-700">${t.suffix}</span></span>`;
+        }).join(" ");
+
+        card.innerHTML = header + `<div class="text-base text-slate-800">${body}</div>`;
+        versesContainer.appendChild(card);
+
+        originContainer.innerHTML += `<p><strong class="text-emerald-700">계 ${v.chapter}:${v.verse}</strong> ${v.content}</p>`;
+      });
+
+      // Enter 키로 다음 빈칸 자동 이동
+      const inputs = versesContainer.querySelectorAll(".cloze-input");
+      inputs.forEach((inp, i) => {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            if (i < inputs.length - 1) inputs[i + 1].focus();
+            else gradeBtn.focus();
+          }
+        });
+      });
+
+      quizSection.classList.remove("hidden");
+      gradeBtn.disabled = false;
+    }
+
+    // 문제 생성 버튼
+    generateBtn.addEventListener("click", async () => {
+      const sCh = Number(startChapterEl.value);
+      const sVs = Number(startVerseEl.value);
+      const eCh = Number(endChapterEl.value);
+      const eVs = Number(endVerseEl.value);
+      currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
+
+      if (sCh > eCh || (sCh === eCh && sVs > eVs)) {
+        setStatus("시작 범위가 끝 범위보다 클 수 없습니다.", "error");
+        return;
+      }
+
+      setStatus("성경 본문을 불러오는 중...", "info");
+      generateBtn.disabled = true;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/verses?startChapter=${sCh}&startVerse=${sVs}&endChapter=${eCh}&endVerse=${eVs}`);
+        const data = await res.json();
+
+        if (!data.ok) {
+          setStatus(data.message || "본문 조회에 실패했습니다.", "error");
+          return;
+        }
+        if (!data.verses || data.verses.length === 0) {
+          setStatus("해당 범위의 성경 구절이 없습니다.", "error");
+          quizSection.classList.add("hidden");
+          return;
+        }
+
+        currentVerses = data.verses;
+        renderQuiz(currentVerses, currentLevel);
+        setStatus(`계 ${sCh}:${sVs} ~ ${eCh}:${eVs} (${currentVerses.length}절, Level-${currentLevel}) 문제가 생성되었습니다.`, "success");
+      } catch (err) {
+        console.error(err);
+        setStatus("서버에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.", "error");
+      } finally {
+        generateBtn.disabled = false;
+      }
+    });
+
+    // 다시 출제 버튼
+    reshuffleBtn.addEventListener("click", () => {
+      if (currentVerses.length === 0) return;
+      currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
+      renderQuiz(currentVerses, currentLevel);
+      setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
+    });
+
+    // 채점하기 버튼
+    gradeBtn.addEventListener("click", () => {
+      const inputs = document.querySelectorAll(".cloze-input");
+      let correct = 0;
+
+      inputs.forEach((inp) => {
+        const userVal = inp.value.replace(/\s+/g, "").trim();
+        const ansVal = inp.dataset.answer.replace(/\s+/g, "").trim();
+
+        if (userVal === ansVal) {
+          correct++;
+          inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
+          inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-700");
+        } else {
+          inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
+          inp.classList.add("border-rose-500", "bg-rose-50", "text-rose-700");
+          const hint = document.createElement("span");
+          hint.className = "text-xs font-extrabold text-rose-600 ml-1";
+          hint.textContent = `[정답: ${inp.dataset.answer}]`;
+          inp.parentElement.appendChild(hint);
+        }
+        inp.disabled = true;
+      });
+
+      const score = inputs.length ? Math.round((correct / inputs.length) * 100) : 0;
+      setStatus(`채점 완료! ${score}점 (${correct} / ${inputs.length}개 정답)`, score >= 80 ? "success" : "info");
+      gradeBtn.disabled = true;
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    });
+
+    // 원문 보기 토글
+    showOriginBtn.addEventListener("click", () => {
+      originSection.classList.toggle("hidden");
+    });
+  </script>
+</body>
+</html>
