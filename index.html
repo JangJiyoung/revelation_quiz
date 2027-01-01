@@ -12,9 +12,7 @@
 </head>
 <body class="min-h-screen bg-gradient-to-br from-slate-50 via-white to-sky-50 text-slate-800 flex items-center justify-center p-4">
 
-  <!-- =========================================================
-       1. 로그인 화면 (원탑 장년회)
-  ========================================================== -->
+  <!-- 1. 로그인 화면 -->
   <div id="login-box" class="bg-white w-full max-w-sm rounded-3xl shadow-xl border border-slate-100 p-7 sm:p-8">
     <div class="text-center mb-8 mt-2">
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">원탑 장년회</h1>
@@ -40,14 +38,11 @@
     <div id="login-msg" class="mt-4 text-sm text-center font-semibold"></div>
   </div>
 
-  <!-- =========================================================
-       2. 로그인 후 앱 컨테이너 (메인 / 계시록 퀴즈 서브화면)
-  ========================================================== -->
-  <div id="app-shell" class="hidden bg-white w-full max-w-sm min-h-[580px] rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden flex flex-col">
+  <!-- 2. 로그인 후 앱 컨테이너 -->
+  <div id="app-shell" class="hidden bg-white w-full max-w-sm min-h-[600px] rounded-3xl shadow-xl border-2 border-slate-200 overflow-hidden flex flex-col">
 
     <!-- 공통 상단 헤더 -->
     <header class="relative flex items-center justify-between px-4 h-16 border-b-2 border-slate-200 bg-white shrink-0">
-      <!-- 좌측 뒤로가기 버튼 (서브화면에서만 표시) -->
       <button id="header-back-btn" type="button" aria-label="뒤로가기"
         class="invisible w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition">
         <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
@@ -55,12 +50,8 @@
         </svg>
       </button>
 
-      <!-- 가운데 타이틀 -->
-      <h2 id="header-title" class="text-lg font-extrabold text-slate-900 truncate px-2">
-        -
-      </h2>
+      <h2 id="header-title" class="text-lg font-extrabold text-slate-900 truncate px-2">-</h2>
 
-      <!-- 우측 점 세 개(⋮) 메뉴 -->
       <div class="relative" id="more-menu-wrapper">
         <button id="more-menu-btn" type="button" aria-label="메뉴 열기"
           class="w-10 h-10 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-600 transition">
@@ -71,7 +62,6 @@
           </svg>
         </button>
 
-        <!-- 드롭다운 메뉴 -->
         <div id="more-menu-dropdown"
           class="hidden absolute right-0 mt-2 w-40 bg-white text-slate-800 rounded-2xl shadow-2xl border border-slate-200 py-2 z-40">
           <button id="menu-pw-btn" type="button"
@@ -91,10 +81,9 @@
       </div>
     </header>
 
-    <!-- [뷰 A] 메인 화면 (2x2 아이콘 카드) -->
+    <!-- [뷰 A] 메인 화면 (2x3 아이콘 카드) -->
     <main id="view-main" class="flex-1 p-6">
       <div class="grid grid-cols-2 gap-4">
-        <!-- 계시록 퀴즈 -->
         <button id="btn-open-quiz-menu" type="button"
           class="aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-sky-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
           <div class="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center text-slate-900 font-black text-xl relative">
@@ -104,16 +93,21 @@
           <span class="text-base font-extrabold text-slate-900">계시록 퀴즈</span>
         </button>
 
-        <!-- 사전출결 -->
-        <button type="button" data-coming="사전출결"
-          class="coming-soon-btn aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-sky-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
-          <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-          <span class="text-base font-extrabold text-slate-900">사전출결</span>
+        <button id="btn-take-exam" type="button"
+          class="relative aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-rose-50/40 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
+          <div class="relative">
+            <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+              <path stroke-linecap="round" stroke-linejoin="round" d="M12 16l5-5 1.5 1.5-5 5H12v-1.5z" />
+            </svg>
+            <span id="exam-badge"
+              class="hidden absolute -top-1.5 -right-2 min-w-[22px] h-[22px] px-1 rounded-full bg-rose-600 text-white text-xs font-extrabold flex items-center justify-center shadow-md ring-2 ring-white">
+              0
+            </span>
+          </div>
+          <span class="text-base font-extrabold text-slate-900">시험응시</span>
         </button>
 
-        <!-- 회비납부 -->
         <button type="button" data-coming="회비납부"
           class="coming-soon-btn aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-sky-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
           <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -122,7 +116,14 @@
           <span class="text-base font-extrabold text-slate-900">회비납부</span>
         </button>
 
-        <!-- 전도자원 -->
+        <button type="button" data-coming="사전출결"
+          class="coming-soon-btn aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-sky-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
+          <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-base font-extrabold text-slate-900">사전출결</span>
+        </button>
+
         <button type="button" data-coming="전도자원"
           class="coming-soon-btn aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-sky-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
           <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -130,18 +131,18 @@
           </svg>
           <span class="text-base font-extrabold text-slate-900">전도자원</span>
         </button>
+
+        <div class="aspect-[4/3] rounded-2xl border-2 border-sky-700/40 bg-slate-50/40"></div>
       </div>
 
-      <!-- 평문 비밀번호 안내 -->
       <div id="plain-notice" class="hidden mt-6 p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800 font-semibold text-center">
         보안을 위해 우측 상단 <strong>⋮ → 비번변경</strong>에서 비밀번호를 변경해 주세요.
       </div>
     </main>
 
-    <!-- [뷰 B] 계시록 퀴즈 서브 메뉴 (계시록 제목 / 계시록 암기) -->
+    <!-- [뷰 B] 계시록 퀴즈 서브 메뉴 -->
     <main id="view-quiz-menu" class="hidden flex-1 p-6">
       <div class="grid grid-cols-2 gap-4">
-        <!-- 계시록 제목 (quiz.html) -->
         <button onclick="location.href='quiz.html'" type="button"
           class="aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-indigo-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
           <div class="w-12 h-12 rounded-full border-2 border-slate-800 flex items-center justify-center text-slate-900 font-black text-xl relative">
@@ -151,7 +152,6 @@
           <span class="text-base font-extrabold text-slate-900">계시록 제목</span>
         </button>
 
-        <!-- 계시록 암기 (memorize.html) -->
         <button onclick="location.href='memorize.html'" type="button"
           class="aspect-[4/3] rounded-2xl border-2 border-sky-700/70 bg-white hover:bg-emerald-50 active:scale-[0.97] transition flex flex-col items-center justify-center gap-2 shadow-xs">
           <svg class="w-11 h-11 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
@@ -163,9 +163,22 @@
     </main>
   </div>
 
-  <!-- =========================================================
-       3. 비밀번호 변경 모달
-  ========================================================== -->
+  <!-- 3. 당일 시험 선택 모달 -->
+  <div id="exam-list-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
+      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
+        <h2 class="text-lg font-extrabold text-slate-900">📝 오늘의 시험 목록</h2>
+        <button id="close-exam-modal-x" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="exam-list-container" class="space-y-2.5 max-h-64 overflow-y-auto"></div>
+      <button id="close-exam-modal-btn" type="button"
+        class="w-full h-11 mt-5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">
+        닫기
+      </button>
+    </div>
+  </div>
+
+  <!-- 4. 비밀번호 변경 모달 -->
   <div id="pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -189,9 +202,7 @@
           <input id="new-pw-confirm" type="password" required
             class="w-full h-11 px-3.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-
         <div id="change-msg" class="text-xs text-center font-semibold pt-1"></div>
-
         <div class="flex gap-2 pt-2">
           <button id="cancel-pw-modal-btn" type="button"
             class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">
@@ -206,9 +217,7 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       4. 회원정보 모달
-  ========================================================== -->
+  <!-- 5. 회원정보 모달 -->
   <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
       <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
@@ -244,7 +253,7 @@
     const API_BASE = "https://revelation-quiz-api.onrender.com";
 
     let currentUser = null;
-    let currentView = "main"; // "main" | "quiz-menu"
+    let todayQuizzes = [];
 
     const loginBox = document.getElementById("login-box");
     const appShell = document.getElementById("app-shell");
@@ -266,6 +275,13 @@
     const menuLogoutBtn = document.getElementById("menu-logout-btn");
 
     const btnOpenQuizMenu = document.getElementById("btn-open-quiz-menu");
+    const btnTakeExam = document.getElementById("btn-take-exam");
+    const examBadge = document.getElementById("exam-badge");
+
+    const examListModal = document.getElementById("exam-list-modal");
+    const examListContainer = document.getElementById("exam-list-container");
+    const closeExamModalX = document.getElementById("close-exam-modal-x");
+    const closeExamModalBtn = document.getElementById("close-exam-modal-btn");
 
     const pwModal = document.getElementById("pw-modal");
     const closePwModalX = document.getElementById("close-pw-modal-x");
@@ -277,11 +293,28 @@
     const closeInfoModalX = document.getElementById("close-info-modal-x");
     const closeInfoModalBtn = document.getElementById("close-info-modal-btn");
 
-    // 뷰 전환 함수
-    function showView(viewName) {
-      currentView = viewName;
-      moreMenuDropdown.classList.add("hidden");
+    // member_id(= login_id) 기준 당일 미응시 시험 조회
+    async function loadMyTodayQuizzes(memberId) {
+      if (!memberId) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/quiz/my-today?member_id=${encodeURIComponent(memberId)}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.quizzes)) {
+          todayQuizzes = data.quizzes;
+          if (todayQuizzes.length > 0) {
+            examBadge.textContent = todayQuizzes.length;
+            examBadge.classList.remove("hidden");
+          } else {
+            examBadge.classList.add("hidden");
+          }
+        }
+      } catch (err) {
+        console.error("당일 시험 조회 오류:", err);
+      }
+    }
 
+    function showView(viewName) {
+      moreMenuDropdown.classList.add("hidden");
       if (viewName === "main") {
         headerTitle.textContent = `${currentUser.name}님 환영합니다`;
         headerBackBtn.classList.add("invisible");
@@ -301,9 +334,9 @@
       loginBox.classList.add("hidden");
       appShell.classList.remove("hidden");
       showView("main");
+      loadMyTodayQuizzes(user.login_id);
     }
 
-    // 로그인 처리
     loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
       loginMsg.textContent = "로그인 확인 중... (처음 접속 시 최대 50초 소요)";
@@ -338,36 +371,54 @@
       }
     });
 
-    // 뒤로가기 / 계시록 퀴즈 진입
+    btnTakeExam.addEventListener("click", () => {
+      if (todayQuizzes.length === 0) {
+        alert("오늘 응시할 미완료 시험이 없습니다.");
+        return;
+      }
+      if (todayQuizzes.length === 1) {
+        window.location.href = todayQuizzes[0].quiz_url;
+        return;
+      }
+      examListContainer.innerHTML = todayQuizzes.map((q, idx) => `
+        <a href="${q.quiz_url}"
+          class="block w-full p-3.5 rounded-xl border border-indigo-200 bg-indigo-50/60 hover:bg-indigo-100 text-sm font-bold text-indigo-800 transition">
+          ${idx + 1}. 오늘의 계시록 시험 (${q.quiz_code})
+          ${q.created_by ? `<span class="block text-xs font-normal text-indigo-600 mt-0.5">출제자: ${q.created_by}</span>` : ""}
+        </a>
+      `).join("");
+      examListModal.classList.remove("hidden");
+    });
+
+    const closeExamModal = () => examListModal.classList.add("hidden");
+    closeExamModalX.addEventListener("click", closeExamModal);
+    closeExamModalBtn.addEventListener("click", closeExamModal);
+    examListModal.addEventListener("click", (e) => {
+      if (e.target === examListModal) closeExamModal();
+    });
+
     headerBackBtn.addEventListener("click", () => showView("main"));
     btnOpenQuizMenu.addEventListener("click", () => showView("quiz-menu"));
 
-    // 준비 중 메뉴 안내
     document.querySelectorAll(".coming-soon-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        alert(`${btn.dataset.coming} 기능은 준비 중입니다.`);
-      });
+      btn.addEventListener("click", () => alert(`${btn.dataset.coming} 기능은 준비 중입니다.`));
     });
 
-    // 점 세 개(⋮) 메뉴
     moreMenuBtn.addEventListener("click", (e) => {
       e.stopPropagation();
       moreMenuDropdown.classList.toggle("hidden");
     });
     document.addEventListener("click", (e) => {
-      if (!moreMenuWrapper.contains(e.target)) {
-        moreMenuDropdown.classList.add("hidden");
-      }
+      if (!moreMenuWrapper.contains(e.target)) moreMenuDropdown.classList.add("hidden");
     });
 
-    // 비밀번호 변경 모달
     function openPwModal() {
       moreMenuDropdown.classList.add("hidden");
       changeMsg.textContent = "";
       changePwForm.reset();
       pwModal.classList.remove("hidden");
     }
-    function closePwModal() { pwModal.classList.add("hidden"); }
+    const closePwModal = () => pwModal.classList.add("hidden");
 
     menuPwBtn.addEventListener("click", openPwModal);
     closePwModalX.addEventListener("click", closePwModal);
@@ -417,7 +468,6 @@
       }
     });
 
-    // 회원정보 모달
     menuInfoBtn.addEventListener("click", () => {
       moreMenuDropdown.classList.add("hidden");
       if (!currentUser) return;
@@ -435,10 +485,11 @@
       if (e.target === infoModal) closeInfoModal();
     });
 
-    // 로그아웃
     menuLogoutBtn.addEventListener("click", () => {
       sessionStorage.removeItem("quiz_user");
       currentUser = null;
+      todayQuizzes = [];
+      examBadge.classList.add("hidden");
       moreMenuDropdown.classList.add("hidden");
       appShell.classList.add("hidden");
       loginBox.classList.remove("hidden");
@@ -446,7 +497,6 @@
       loginMsg.textContent = "";
     });
 
-    // 새로고침 시 세션 유지
     const saved = sessionStorage.getItem("quiz_user");
     if (saved) {
       try { enterApp(JSON.parse(saved)); } catch {}
