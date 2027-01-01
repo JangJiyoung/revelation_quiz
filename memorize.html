@@ -36,12 +36,9 @@
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-xs font-extrabold text-emerald-700 mb-2">시작 범위 (장과 절)</div>
           <div class="flex items-center gap-2">
-            <select id="start-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
+            <select id="start-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             <span class="text-sm font-bold text-slate-600">장</span>
-            <!-- 콤보(드롭다운) + 직접 입력 모두 지원 -->
-            <input id="start-verse" type="number" list="start-verse-list" min="1" value="1"
-              class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <datalist id="start-verse-list"></datalist>
+            <select id="start-verse" class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             <span class="text-sm font-bold text-slate-600">절</span>
           </div>
         </div>
@@ -50,12 +47,9 @@
         <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
           <div class="text-xs font-extrabold text-emerald-700 mb-2">끝 범위 (장과 절)</div>
           <div class="flex items-center gap-2">
-            <select id="end-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
+            <select id="end-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             <span class="text-sm font-bold text-slate-600">장</span>
-            <!-- 콤보(드롭다운) + 직접 입력 모두 지원 -->
-            <input id="end-verse" type="number" list="end-verse-list" min="1" value="3"
-              class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-            <datalist id="end-verse-list"></datalist>
+            <select id="end-verse" class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"></select>
             <span class="text-sm font-bold text-slate-600">절</span>
           </div>
         </div>
@@ -135,8 +129,6 @@
     const endChapterEl = document.getElementById("end-chapter");
     const startVerseEl = document.getElementById("start-verse");
     const endVerseEl = document.getElementById("end-verse");
-    const startVerseListEl = document.getElementById("start-verse-list");
-    const endVerseListEl = document.getElementById("end-verse-list");
 
     const generateBtn = document.getElementById("generate-btn");
     const statusMsg = document.getElementById("status-msg");
@@ -158,33 +150,35 @@
       endChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
     }
 
-    // 장 선택에 맞춰 절 콤보(datalist) 및 최대값 갱신
-    function updateVerseOptions(chapterEl, verseEl, listEl, isEnd = false) {
+    // 장 선택에 맞춰 절 콤보박스(1 ~ 마지막 절) 갱신
+    function updateVerseOptions(chapterEl, verseEl, isEnd = false) {
       const ch = Number(chapterEl.value);
-      const maxV = CHAPTER_MAX_VERSES[ch] || 30;
-      verseEl.max = maxV;
+      const maxV = CHAPTER_MAX_VERSES[ch] || 20;
+      const prevVal = Number(verseEl.value) || (isEnd ? 3 : 1);
 
       let html = "";
       for (let v = 1; v <= maxV; v++) {
-        html += `<option value="${v}">${v}절</option>`;
+        html += `<option value="${v}">${v}</option>`;
       }
-      listEl.innerHTML = html;
+      verseEl.innerHTML = html;
 
-      const cur = Number(verseEl.value);
-      if (!cur || cur < 1) verseEl.value = 1;
-      else if (cur > maxV) verseEl.value = isEnd ? maxV : 1;
+      if (prevVal >= 1 && prevVal <= maxV) {
+        verseEl.value = prevVal;
+      } else {
+        verseEl.value = isEnd ? maxV : 1;
+      }
     }
 
     startChapterEl.addEventListener("change", () => {
-      updateVerseOptions(startChapterEl, startVerseEl, startVerseListEl, false);
+      updateVerseOptions(startChapterEl, startVerseEl, false);
     });
     endChapterEl.addEventListener("change", () => {
-      updateVerseOptions(endChapterEl, endVerseEl, endVerseListEl, true);
+      updateVerseOptions(endChapterEl, endVerseEl, true);
     });
 
-    // 초기 절 옵션 세팅
-    updateVerseOptions(startChapterEl, startVerseEl, startVerseListEl, false);
-    updateVerseOptions(endChapterEl, endVerseEl, endVerseListEl, true);
+    // 초기 절 옵션 세팅 (계 1장 1절 ~ 1장 3절)
+    updateVerseOptions(startChapterEl, startVerseEl, false);
+    updateVerseOptions(endChapterEl, endVerseEl, true);
 
     function setStatus(text, type = "info") {
       statusMsg.textContent = text;
@@ -194,12 +188,10 @@
       else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
     }
 
-    // 띄어쓰기 제거 비교용 정규화
     function normalizeNoSpace(str) {
       return (str || "").replace(/[\s·.,]/g, "").trim();
     }
 
-    // 연속 공백 정리 비교용 정규화
     function normalizeSpaces(str) {
       return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim();
     }
@@ -265,7 +257,6 @@
         originContainer.innerHTML += `<p><strong class="text-emerald-700">계 ${v.chapter}:${v.verse}</strong> ${v.content}</p>`;
       });
 
-      // Enter 키로 다음 빈칸 자동 이동
       const inputs = versesContainer.querySelectorAll(".cloze-input");
       inputs.forEach((inp, i) => {
         inp.addEventListener("keydown", (e) => {
@@ -330,7 +321,7 @@
       setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
     });
 
-    // 채점하기 (띄어쓰기 허용, 완벽히 맞으면 별도 정답 표시 없음)
+    // 채점하기 (띄어쓰기 허용, 완벽 정답은 별도 정답 표시 없음)
     gradeBtn.addEventListener("click", () => {
       const inputs = document.querySelectorAll(".cloze-input");
       let correct = 0;
@@ -345,11 +336,9 @@
         inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
 
         if (isCorrectNoSpace && isExactSpacing) {
-          // 띄어쓰기까지 완벽 정답 -> 별도 정답 표시 없음
           correct++;
           inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-700");
         } else if (isCorrectNoSpace && !isExactSpacing) {
-          // 띄어쓰기만 틀림 -> 정답 인정 + 띄어쓰기 안내
           correct++;
           inp.classList.add("border-teal-500", "bg-teal-50", "text-teal-700");
           const hint = document.createElement("span");
@@ -357,7 +346,6 @@
           hint.textContent = `[띄어쓰기: ${ansRaw}]`;
           inp.parentElement.appendChild(hint);
         } else {
-          // 오답 -> 정답 표시
           inp.classList.add("border-rose-500", "bg-rose-50", "text-rose-700");
           const hint = document.createElement("span");
           hint.className = "text-xs font-extrabold text-rose-600 ml-1";
