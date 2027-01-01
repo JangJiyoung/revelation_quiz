@@ -152,6 +152,10 @@
           class="w-full sm:w-36 h-12 rounded-xl bg-slate-200 text-slate-700 font-bold hover:bg-slate-300 transition">
           원문 보기
         </button>
+        <a id="go-main-btn" href="index.html"
+          class="hidden w-full sm:w-40 h-12 rounded-xl bg-emerald-600 text-white font-extrabold shadow-lg hover:bg-emerald-700 transition flex items-center justify-center">
+          메인화면
+        </a>
       </div>
     </section>
 
@@ -164,6 +168,25 @@
       <div id="origin-container" class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"></div>
     </section>
   </main>
+
+  <!-- 채점 재확인 모달 -->
+  <div id="grade-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center">
+      <div class="text-3xl mb-2">📝</div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-2">채점 확인</h3>
+      <p id="grade-confirm-text" class="text-sm sm:text-base text-slate-600 mb-6"></p>
+      <div class="flex gap-2">
+        <button id="cancel-grade-btn" type="button"
+          class="flex-1 h-11 rounded-xl bg-slate-100 text-slate-700 font-bold hover:bg-slate-200 transition">
+          취소 (더 풀기)
+        </button>
+        <button id="final-grade-btn" type="button"
+          class="flex-1 h-11 rounded-xl bg-indigo-600 text-white font-bold hover:bg-indigo-700 transition">
+          네, 채점합니다
+        </button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const API_BASE = "https://revelation-quiz-api.onrender.com";
@@ -251,15 +274,22 @@
     const gradeBtn = document.getElementById("grade-btn");
     const reshuffleBtn = document.getElementById("reshuffle-btn");
     const showOriginBtn = document.getElementById("show-origin-btn");
+    const goMainBtn = document.getElementById("go-main-btn");
+
     const originSection = document.getElementById("origin-section");
     const originContainer = document.getElementById("origin-container");
     const closeOriginBtn = document.getElementById("close-origin-btn");
+
+    const gradeConfirmModal = document.getElementById("grade-confirm-modal");
+    const gradeConfirmText = document.getElementById("grade-confirm-text");
+    const cancelGradeBtn = document.getElementById("cancel-grade-btn");
+    const finalGradeBtn = document.getElementById("final-grade-btn");
 
     let allTargetMembers = [];
     let selectedTargetIds = new Set();
     let currentVerses = [];
     let currentLevel = 1;
-    let activeQuizCode = null; // 배정된 시험으로 응시 중일 때 값 존재
+    let activeQuizCode = null;
 
     for (let ch = 1; ch <= 22; ch++) {
       startChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
@@ -295,7 +325,6 @@
       else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
     }
 
-    // 대상자 드롭다운 관리
     function updateTargetSummary() {
       const selected = allTargetMembers.filter((m) => selectedTargetIds.has(m.member_id));
       const count = selected.length;
@@ -442,6 +471,11 @@
       originSection.classList.add("hidden");
       showOriginBtn.textContent = "원문 보기";
 
+      // 새 문제 표시 시 버튼 초기 상태로 복구
+      gradeBtn.classList.remove("hidden");
+      reshuffleBtn.classList.remove("hidden");
+      goMainBtn.classList.add("hidden");
+
       verses.forEach((v) => {
         const tokens = buildClozeTokens(v.content, level);
         const card = document.createElement("div");
@@ -472,7 +506,6 @@
       });
 
       quizSection.classList.remove("hidden");
-      gradeBtn.disabled = false;
     }
 
     async function fetchAndRenderVerses(sCh, sVs, eCh, eVs, level) {
@@ -512,7 +545,6 @@
         return;
       }
 
-      // 대상자를 선택했으면 DB(quiz_assignments)에 배정
       if (selectedTargetIds.size > 0) {
         const quizCode = "m_" + Date.now();
         const baseUrl = window.location.origin + window.location.pathname;
@@ -551,7 +583,6 @@
           generateBtn.textContent = "문제 생성 및 배정";
         }
       } else {
-        // 대상자를 선택하지 않았으면 바로 개인 연습용으로 출제
         generateBtn.disabled = true;
         await fetchAndRenderVerses(sCh, sVs, eCh, eVs, level);
         generateBtn.disabled = false;
@@ -568,8 +599,29 @@
       setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
     });
 
-    // 채점하기 (배정된 시험일 경우 DB에 점수·완료 여부 저장)
-    gradeBtn.addEventListener("click", async () => {
+    // [채점하기] 클릭 시 재확인 모달 표시
+    gradeBtn.addEventListener("click", () => {
+      const inputs = Array.from(document.querySelectorAll(".cloze-input"));
+      if (inputs.length === 0) return;
+
+      const emptyCount = inputs.filter((inp) => inp.value.trim() === "").length;
+      if (emptyCount > 0) {
+        gradeConfirmText.innerHTML = `아직 입력하지 않은 빈칸이 <strong class="text-rose-600">${emptyCount}개</strong> 있습니다.<br>그대로 채점하시겠습니까?`;
+      } else {
+        gradeConfirmText.innerHTML = `작성하신 답안을 채점하시겠습니까?<br><span class="text-xs text-slate-500">채점 후에는 다시 문제를 풀거나 수정할 수 없습니다.</span>`;
+      }
+      gradeConfirmModal.classList.remove("hidden");
+    });
+
+    cancelGradeBtn.addEventListener("click", () => gradeConfirmModal.classList.add("hidden"));
+    gradeConfirmModal.addEventListener("click", (e) => {
+      if (e.target === gradeConfirmModal) gradeConfirmModal.classList.add("hidden");
+    });
+
+    // [네, 채점합니다] 클릭 시 실제 채점 실행
+    finalGradeBtn.addEventListener("click", async () => {
+      gradeConfirmModal.classList.add("hidden");
+
       const inputs = document.querySelectorAll(".cloze-input");
       let correct = 0;
 
@@ -598,13 +650,18 @@
           hint.textContent = `[정답: ${ansRaw}]`;
           inp.parentElement.appendChild(hint);
         }
-        inp.disabled = true;
+        inp.disabled = true; // 채점 후 재수정 불가
       });
 
       const total = inputs.length;
       const score = total ? Math.round((correct / total) * 100) : 0;
       setStatus(`채점 완료! ${score}점 (${correct} / ${total}개 정답)`, score >= 80 ? "success" : "info");
-      gradeBtn.disabled = true;
+
+      // 채점 후: [채점하기], [다시 출제] 숨기고 [원문 보기], [메인화면] 버튼 활성화
+      gradeBtn.classList.add("hidden");
+      reshuffleBtn.classList.add("hidden");
+      showOriginBtn.classList.remove("hidden");
+      goMainBtn.classList.remove("hidden");
 
       // 배정된 시험인 경우 DB에 완료 및 점수 저장
       const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
@@ -647,7 +704,6 @@
       showOriginBtn.textContent = "원문 보기";
     });
 
-    // 출제자용 대상자 목록 로드
     async function loadTargetsFromServer() {
       const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
       if (!savedUser.login_id) {
@@ -670,7 +726,6 @@
       }
     }
 
-    // 초기화: URL에 quiz 파라미터가 있으면 응시자 모드로 바로 시작
     function init() {
       const params = new URLSearchParams(window.location.search);
       const quizCode = params.get("quiz");
