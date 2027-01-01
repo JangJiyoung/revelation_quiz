@@ -522,29 +522,39 @@
       }
     }
 
+    // 시험 상세 현황 모달 열기 (에러 처리 보완)
     async function openQuizDetail(quizCode) {
       selectedQuizCode = quizCode;
       quizDetailModal.classList.remove("hidden");
+      detailModalTitle.textContent = "응시 현황 조회 중";
+      detailModalDate.textContent = "-";
+      detailRateText.textContent = "0% (0 / 0명)";
+      detailRateBar.style.width = "0%";
       detailCompletedList.innerHTML = `<p class="text-xs text-slate-400 text-center py-2">불러오는 중...</p>`;
       detailPendingList.innerHTML = "";
 
       try {
         const res = await fetch(`${API_BASE}/api/quiz/detail?quiz_code=${encodeURIComponent(quizCode)}`);
         const data = await res.json();
-        if (!data.ok) return;
+
+        if (!data.ok) {
+          detailModalTitle.textContent = "조회 실패";
+          detailCompletedList.innerHTML = `<p class="text-xs text-rose-500 text-center py-3">${data.message || "데이터를 불러오지 못했습니다."}</p>`;
+          return;
+        }
 
         detailModalTitle.textContent = `${data.quiz_type} 응시 현황`;
         detailModalDate.textContent = `출제일: ${formatQuizDate(data.created_date)}`;
         detailRateText.textContent = `${data.rate}% (${data.completed_count} / ${data.total_targets}명)`;
         detailRateBar.style.width = `${data.rate}%`;
 
-        if (data.completed.length === 0) {
+        if (!data.completed || data.completed.length === 0) {
           detailCompletedList.innerHTML = `<p class="text-xs text-slate-400 bg-slate-50 rounded-xl p-3 text-center">아직 응시 완료한 인원이 없습니다.</p>`;
         } else {
           detailCompletedList.innerHTML = data.completed.map((r, i) => `
             <div class="flex items-center justify-between px-3 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200">
               <div class="flex items-center gap-2">
-                <span class="font-extrabold text-indigo-700 w-10">${i === 0 ? "🥇1위" : i === 1 ? "🥈2위" : i === 2 ? "🥉3위" : `${i + 1}위`}</span>
+                <span class="font-extrabold text-indigo-700 w-11">${i === 0 ? "🥇1위" : i === 1 ? "🥈2위" : i === 2 ? "🥉3위" : `${i + 1}위`}</span>
                 <span class="font-bold text-slate-800">${r.name}</span>
               </div>
               <div class="text-right">
@@ -555,7 +565,7 @@
           `).join("");
         }
 
-        if (data.pending.length === 0) {
+        if (!data.pending || data.pending.length === 0) {
           detailPendingList.innerHTML = `<span class="text-emerald-600 font-bold">🎉 전원 응시 완료!</span>`;
         } else {
           detailPendingList.innerHTML = data.pending.map((p) => `
@@ -564,53 +574,10 @@
         }
       } catch (err) {
         console.error(err);
+        detailModalTitle.textContent = "연결 오류";
+        detailCompletedList.innerHTML = `<p class="text-xs text-rose-500 text-center py-3">서버와 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.</p>`;
       }
     }
-
-    const closeDetailModal = () => quizDetailModal.classList.add("hidden");
-    closeDetailModalX.addEventListener("click", closeDetailModal);
-    closeDetailModalBtn.addEventListener("click", closeDetailModal);
-    quizDetailModal.addEventListener("click", (e) => {
-      if (e.target === quizDetailModal) closeDetailModal();
-    });
-
-    btnRequestDeleteQuiz.addEventListener("click", () => {
-      if (!selectedQuizCode) return;
-      deleteConfirmModal.classList.remove("hidden");
-    });
-    cancelDeleteBtn.addEventListener("click", () => deleteConfirmModal.classList.add("hidden"));
-    deleteConfirmModal.addEventListener("click", (e) => {
-      if (e.target === deleteConfirmModal) deleteConfirmModal.classList.add("hidden");
-    });
-
-    finalDeleteBtn.addEventListener("click", async () => {
-      if (!selectedQuizCode || !currentUser?.login_id) return;
-      try {
-        const res = await fetch(`${API_BASE}/api/quiz/delete`, {
-          method: "DELETE",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            quiz_code: selectedQuizCode,
-            created_by: currentUser.login_id
-          })
-        });
-        const data = await res.json();
-        deleteConfirmModal.classList.add("hidden");
-        closeDetailModal();
-
-        if (data.ok) {
-          showNotice("삭제 완료", "선택한 시험이 정상적으로 삭제되었습니다.", "🗑️");
-          loadMyCreatedQuizzes();
-          loadMyTodayQuizzes(currentUser.login_id);
-        } else {
-          showNotice("삭제 실패", data.message || "삭제 중 오류가 발생했습니다.", "⚠️");
-        }
-      } catch (err) {
-        console.error(err);
-        deleteConfirmModal.classList.add("hidden");
-        showNotice("오류", "서버 연결 오류로 삭제하지 못했습니다.", "⚠️");
-      }
-    });
 
     function showView(viewName) {
       moreMenuDropdown.classList.add("hidden");
