@@ -579,6 +579,56 @@
       }
     }
 
+    // 상세 현황 모달 닫기 (X 버튼, 닫기 버튼, 배경 클릭)
+    const closeDetailModal = () => quizDetailModal.classList.add("hidden");
+    closeDetailModalX.addEventListener("click", closeDetailModal);
+    closeDetailModalBtn.addEventListener("click", closeDetailModal);
+    quizDetailModal.addEventListener("click", (e) => {
+      if (e.target === quizDetailModal) closeDetailModal();
+    });
+
+    // 문제 삭제 버튼 클릭 -> 삭제 재확인 모달 열기
+    btnRequestDeleteQuiz.addEventListener("click", () => {
+      if (!selectedQuizCode) return;
+      deleteConfirmModal.classList.remove("hidden");
+    });
+
+    // 삭제 재확인 모달 닫기 (취소 버튼, 배경 클릭)
+    cancelDeleteBtn.addEventListener("click", () => deleteConfirmModal.classList.add("hidden"));
+    deleteConfirmModal.addEventListener("click", (e) => {
+      if (e.target === deleteConfirmModal) deleteConfirmModal.classList.add("hidden");
+    });
+
+    // 삭제 재확인 모달 [삭제] 버튼 클릭 -> 실제 DB 삭제 실행
+    finalDeleteBtn.addEventListener("click", async () => {
+      if (!selectedQuizCode || !currentUser?.login_id) return;
+      try {
+        const res = await fetch(`${API_BASE}/api/quiz/delete`, {
+          method: "DELETE",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: selectedQuizCode,
+            created_by: currentUser.login_id
+          })
+        });
+        const data = await res.json();
+        deleteConfirmModal.classList.add("hidden");
+        closeDetailModal();
+
+        if (data.ok) {
+          showNotice("삭제 완료", "선택한 시험이 정상적으로 삭제되었습니다.", "🗑️");
+          loadMyCreatedQuizzes();
+          loadMyTodayQuizzes(currentUser.login_id);
+        } else {
+          showNotice("삭제 실패", data.message || "삭제 중 오류가 발생했습니다.", "⚠️");
+        }
+      } catch (err) {
+        console.error(err);
+        deleteConfirmModal.classList.add("hidden");
+        showNotice("오류", "서버 연결 오류로 삭제하지 못했습니다.", "⚠️");
+      }
+    });
+    
     function showView(viewName) {
       moreMenuDropdown.classList.add("hidden");
       if (viewName === "main") {
