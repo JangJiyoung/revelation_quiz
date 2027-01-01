@@ -38,7 +38,10 @@
           <div class="flex items-center gap-2">
             <select id="start-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
             <span class="text-sm font-bold text-slate-600">장</span>
-            <input id="start-verse" type="number" min="1" value="1" class="w-20 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+            <!-- 콤보(드롭다운) + 직접 입력 모두 지원 -->
+            <input id="start-verse" type="number" list="start-verse-list" min="1" value="1"
+              class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="start-verse-list"></datalist>
             <span class="text-sm font-bold text-slate-600">절</span>
           </div>
         </div>
@@ -49,7 +52,10 @@
           <div class="flex items-center gap-2">
             <select id="end-chapter" class="flex-1 h-11 px-3 rounded-lg border border-slate-300 bg-white font-bold text-slate-800"></select>
             <span class="text-sm font-bold text-slate-600">장</span>
-            <input id="end-verse" type="number" min="1" value="3" class="w-20 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800" />
+            <!-- 콤보(드롭다운) + 직접 입력 모두 지원 -->
+            <input id="end-verse" type="number" list="end-verse-list" min="1" value="3"
+              class="w-24 h-11 px-2 rounded-lg border border-slate-300 bg-white text-center font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+            <datalist id="end-verse-list"></datalist>
             <span class="text-sm font-bold text-slate-600">절</span>
           </div>
         </div>
@@ -100,13 +106,23 @@
 
     <!-- 3. 원문 보기 영역 -->
     <section id="origin-section" class="hidden mt-6 bg-white rounded-2xl shadow-lg border border-slate-200 p-5 sm:p-6">
-      <h2 class="text-base font-extrabold text-slate-800 mb-3">📜 선택한 범위 원문</h2>
+      <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
+        <h2 class="text-base font-extrabold text-slate-800">📜 선택한 범위 원문</h2>
+        <button id="close-origin-btn" type="button" class="text-xs font-bold text-slate-400 hover:text-slate-700">닫기 ✕</button>
+      </div>
       <div id="origin-container" class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"></div>
     </section>
   </div>
 
   <script>
     const API_BASE = "https://revelation-quiz-api.onrender.com";
+
+    // 요한계시록 1~22장별 마지막 절 수 (개역한글 기준)
+    const CHAPTER_MAX_VERSES = {
+      1: 20, 2: 29, 3: 22, 4: 11, 5: 14, 6: 17, 7: 17, 8: 13, 9: 21, 10: 11,
+      11: 19, 12: 17, 13: 18, 14: 20, 15: 8, 16: 21, 17: 18, 18: 24, 19: 21,
+      20: 15, 21: 27, 22: 21
+    };
 
     // 한국어 조사 목록 (긴 조사부터 우선 매칭)
     const PARTICLES = [
@@ -119,6 +135,9 @@
     const endChapterEl = document.getElementById("end-chapter");
     const startVerseEl = document.getElementById("start-verse");
     const endVerseEl = document.getElementById("end-verse");
+    const startVerseListEl = document.getElementById("start-verse-list");
+    const endVerseListEl = document.getElementById("end-verse-list");
+
     const generateBtn = document.getElementById("generate-btn");
     const statusMsg = document.getElementById("status-msg");
     const quizSection = document.getElementById("quiz-section");
@@ -128,6 +147,7 @@
     const showOriginBtn = document.getElementById("show-origin-btn");
     const originSection = document.getElementById("origin-section");
     const originContainer = document.getElementById("origin-container");
+    const closeOriginBtn = document.getElementById("close-origin-btn");
 
     let currentVerses = [];
     let currentLevel = 1;
@@ -138,6 +158,34 @@
       endChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
     }
 
+    // 장 선택에 맞춰 절 콤보(datalist) 및 최대값 갱신
+    function updateVerseOptions(chapterEl, verseEl, listEl, isEnd = false) {
+      const ch = Number(chapterEl.value);
+      const maxV = CHAPTER_MAX_VERSES[ch] || 30;
+      verseEl.max = maxV;
+
+      let html = "";
+      for (let v = 1; v <= maxV; v++) {
+        html += `<option value="${v}">${v}절</option>`;
+      }
+      listEl.innerHTML = html;
+
+      const cur = Number(verseEl.value);
+      if (!cur || cur < 1) verseEl.value = 1;
+      else if (cur > maxV) verseEl.value = isEnd ? maxV : 1;
+    }
+
+    startChapterEl.addEventListener("change", () => {
+      updateVerseOptions(startChapterEl, startVerseEl, startVerseListEl, false);
+    });
+    endChapterEl.addEventListener("change", () => {
+      updateVerseOptions(endChapterEl, endVerseEl, endVerseListEl, true);
+    });
+
+    // 초기 절 옵션 세팅
+    updateVerseOptions(startChapterEl, startVerseEl, startVerseListEl, false);
+    updateVerseOptions(endChapterEl, endVerseEl, endVerseListEl, true);
+
     function setStatus(text, type = "info") {
       statusMsg.textContent = text;
       statusMsg.className = "text-center text-sm font-bold py-3 px-4 mb-5 rounded-xl";
@@ -146,7 +194,16 @@
       else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
     }
 
-    // 어절에서 [본문 단어, 조사] 분리
+    // 띄어쓰기 제거 비교용 정규화
+    function normalizeNoSpace(str) {
+      return (str || "").replace(/[\s·.,]/g, "").trim();
+    }
+
+    // 연속 공백 정리 비교용 정규화
+    function normalizeSpaces(str) {
+      return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
     function splitWordAndParticle(word) {
       const clean = word.trim();
       for (const p of PARTICLES) {
@@ -157,7 +214,6 @@
       return { stem: clean, particle: "" };
     }
 
-    // 난이도별 괄호(빈칸) 토큰 생성
     function buildClozeTokens(content, level) {
       const words = content.trim().split(/\s+/);
       const candidates = words.map((w, idx) => {
@@ -166,7 +222,6 @@
       });
 
       if (level === 1) {
-        // Level-1: 2글자 이상 어절 중 2~3개를 무작위 선택
         const eligible = candidates.filter((c) => c.stem.length >= 2);
         const pickCount = Math.min(3, Math.max(2, eligible.length));
         const shuffled = [...eligible].sort(() => Math.random() - 0.5);
@@ -178,7 +233,6 @@
             : { type: "text", text: c.raw }
         );
       } else {
-        // Level-2: 조사는 남기고 대부분을 빈칸 처리
         return candidates.map((c) =>
           c.stem.length >= 1
             ? { type: "blank", answer: c.stem, suffix: c.particle }
@@ -187,11 +241,11 @@
       }
     }
 
-    // 문제 렌더링
     function renderQuiz(verses, level) {
       versesContainer.innerHTML = "";
       originContainer.innerHTML = "";
       originSection.classList.add("hidden");
+      showOriginBtn.textContent = "원문 보기";
 
       verses.forEach((v) => {
         const tokens = buildClozeTokens(v.content, level);
@@ -227,7 +281,7 @@
       gradeBtn.disabled = false;
     }
 
-    // 문제 생성 버튼
+    // 문제 생성
     generateBtn.addEventListener("click", async () => {
       const sCh = Number(startChapterEl.value);
       const sVs = Number(startVerseEl.value);
@@ -268,7 +322,7 @@
       }
     });
 
-    // 다시 출제 버튼
+    // 다시 출제
     reshuffleBtn.addEventListener("click", () => {
       if (currentVerses.length === 0) return;
       currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
@@ -276,25 +330,38 @@
       setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
     });
 
-    // 채점하기 버튼
+    // 채점하기 (띄어쓰기 허용, 완벽히 맞으면 별도 정답 표시 없음)
     gradeBtn.addEventListener("click", () => {
       const inputs = document.querySelectorAll(".cloze-input");
       let correct = 0;
 
       inputs.forEach((inp) => {
-        const userVal = inp.value.replace(/\s+/g, "").trim();
-        const ansVal = inp.dataset.answer.replace(/\s+/g, "").trim();
+        const userRaw = inp.value.trim();
+        const ansRaw = inp.dataset.answer.trim();
 
-        if (userVal === ansVal) {
+        const isCorrectNoSpace = normalizeNoSpace(userRaw) !== "" && normalizeNoSpace(userRaw) === normalizeNoSpace(ansRaw);
+        const isExactSpacing = normalizeSpaces(userRaw) === normalizeSpaces(ansRaw);
+
+        inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
+
+        if (isCorrectNoSpace && isExactSpacing) {
+          // 띄어쓰기까지 완벽 정답 -> 별도 정답 표시 없음
           correct++;
-          inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
           inp.classList.add("border-emerald-500", "bg-emerald-50", "text-emerald-700");
+        } else if (isCorrectNoSpace && !isExactSpacing) {
+          // 띄어쓰기만 틀림 -> 정답 인정 + 띄어쓰기 안내
+          correct++;
+          inp.classList.add("border-teal-500", "bg-teal-50", "text-teal-700");
+          const hint = document.createElement("span");
+          hint.className = "text-xs font-bold text-teal-700 ml-1";
+          hint.textContent = `[띄어쓰기: ${ansRaw}]`;
+          inp.parentElement.appendChild(hint);
         } else {
-          inp.classList.remove("border-indigo-400", "bg-indigo-50/50");
+          // 오답 -> 정답 표시
           inp.classList.add("border-rose-500", "bg-rose-50", "text-rose-700");
           const hint = document.createElement("span");
           hint.className = "text-xs font-extrabold text-rose-600 ml-1";
-          hint.textContent = `[정답: ${inp.dataset.answer}]`;
+          hint.textContent = `[정답: ${ansRaw}]`;
           inp.parentElement.appendChild(hint);
         }
         inp.disabled = true;
@@ -306,9 +373,26 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // 원문 보기 토글
+    // 원문 보기 토글 + 자동 스크롤
     showOriginBtn.addEventListener("click", () => {
-      originSection.classList.toggle("hidden");
+      if (currentVerses.length === 0) {
+        alert("먼저 [문제 생성] 버튼을 눌러주세요.");
+        return;
+      }
+      const isHidden = originSection.classList.contains("hidden");
+      if (isHidden) {
+        originSection.classList.remove("hidden");
+        showOriginBtn.textContent = "원문 닫기";
+        originSection.scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        originSection.classList.add("hidden");
+        showOriginBtn.textContent = "원문 보기";
+      }
+    });
+
+    closeOriginBtn.addEventListener("click", () => {
+      originSection.classList.add("hidden");
+      showOriginBtn.textContent = "원문 보기";
     });
   </script>
 </body>
