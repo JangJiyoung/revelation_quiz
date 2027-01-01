@@ -104,14 +104,20 @@
         보안을 위해 우측 상단 <strong>⋮ → 정보 변경</strong>에서 비밀번호를 변경해 주세요. (암호화 저장)
       </div>
 
-      <!-- 퀴즈 생성 버튼 -->
+      <!-- 퀴즈 생성 버튼 (장별 제목 퀴즈) -->
       <button id="go-create-quiz-btn" type="button"
         class="w-full h-14 rounded-2xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white text-base font-extrabold shadow-lg hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
         <span>✨ 퀴즈 생성</span>
       </button>
+
+      <!-- 성경절 괄호넣기 암송 버튼 (여기에 추가!) -->
+      <button onclick="location.href='memorize.html'" type="button"
+        class="w-full h-14 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white text-base font-extrabold shadow-lg hover:opacity-95 active:scale-[0.98] transition flex items-center justify-center gap-2">
+        <span>📖 성경절 괄호넣기 암송</span>
+      </button>
     </div>
   </div>
-
+  
   <!-- 3. 정보 변경(비밀번호 변경) 모달 -->
   <div id="pw-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
