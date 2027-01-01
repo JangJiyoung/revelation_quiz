@@ -496,8 +496,16 @@
           return;
         }
 
-        adminRankingCard.classList.remove("hidden");
-        renderRankingFromServer(quizId, adminRankingContainer);
+        const data = await res.json();
+        if (!data.ok) {
+          alert("DB 저장 실패: " + (data.message || ""));
+          return;
+        }
+
+        // memorize.html과 동일: 출제 설정 폼 숨김 + 완료 안내 카드만 표시
+        createFormCard.classList.add("hidden");
+        adminRankingCard.classList.add("hidden");
+        createCompleteCard.classList.remove("hidden");
       } catch (err) {
         console.error(err);
         alert("서버 연결 오류로 DB에 배정하지 못했습니다.");
