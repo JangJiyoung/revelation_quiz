@@ -10,24 +10,32 @@
     body { font-family: 'Noto Sans KR', sans-serif; }
   </style>
 </head>
-<body class="min-h-screen bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-slate-800">
+<body class="min-h-[100dvh] bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-slate-800 flex flex-col">
 
-  <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
-    <!-- 헤더 -->
-    <header class="text-center mb-6 sm:mb-8 relative">
-      <a href="index.html" class="absolute left-0 top-1 text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-xs">
-        ← 메인
+  <!-- 메인 화면과 동일한 높이(h-16)의 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs shrink-0">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" aria-label="메인으로 돌아가기"
+        class="w-10 h-10 -ml-2 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
       </a>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold mb-2">
+      <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate px-2">
         📖 계시록 암송 훈련
-      </div>
-      <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        성경절 괄호넣기 퀴즈
       </h1>
-      <p class="text-sm sm:text-base text-slate-500 mt-1">
+      <!-- 우측 대칭용 빈 공간 -->
+      <div class="w-10 h-10 -mr-2 shrink-0"></div>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 sm:py-8">
+    <div class="text-center mb-5 sm:mb-6">
+      <h2 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">성경절 괄호넣기 퀴즈</h2>
+      <p class="text-xs sm:text-sm text-slate-500 mt-1">
         범위와 난이도를 설정해 문제를 생성하고 빈칸을 채워보세요.
       </p>
-    </header>
+    </div>
 
     <!-- 1. 범위 및 난이도 설정 카드 -->
     <section class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6 mb-6">
@@ -55,21 +63,21 @@
         </div>
       </div>
 
-      <!-- 난이도 & 문제 생성 버튼 -->
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
-        <div class="flex flex-wrap gap-2.5">
-          <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 cursor-pointer font-bold text-sm text-indigo-800">
+      <!-- 난이도 (가운데 정렬) & 문제 생성 버튼 -->
+      <div class="flex flex-col items-center gap-4 pt-4 border-t border-slate-100">
+        <div class="flex flex-wrap justify-center gap-2.5 w-full">
+          <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 cursor-pointer font-bold text-sm text-indigo-800 min-w-[210px]">
             <input type="radio" name="level" value="1" checked class="accent-indigo-600" />
             Level-1 (핵심 단어 2~3개)
           </label>
-          <label class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer font-bold text-sm text-amber-800">
+          <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer font-bold text-sm text-amber-800 min-w-[210px]">
             <input type="radio" name="level" value="2" class="accent-amber-600" />
             Level-2 (조사 제외 대부분)
           </label>
         </div>
 
         <button id="generate-btn" type="button"
-          class="h-12 px-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold shadow-md hover:opacity-95 active:scale-[0.98] transition">
+          class="w-full sm:w-56 h-12 px-7 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-500 text-white font-extrabold shadow-md hover:opacity-95 active:scale-[0.98] transition">
           문제 생성
         </button>
       </div>
@@ -106,28 +114,24 @@
       </div>
       <div id="origin-container" class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"></div>
     </section>
-  </div>
+  </main>
 
   <script>
     const API_BASE = "https://revelation-quiz-api.onrender.com";
 
-    // 요한계시록 1~22장별 마지막 절 수 (개역한글 기준)
     const CHAPTER_MAX_VERSES = {
       1: 20, 2: 29, 3: 22, 4: 11, 5: 14, 6: 17, 7: 17, 8: 13, 9: 21, 10: 11,
       11: 19, 12: 17, 13: 18, 14: 20, 15: 8, 16: 21, 17: 18, 18: 24, 19: 21,
       20: 15, 21: 27, 22: 21
     };
 
-    // 한국어 조사 목록 (긴 조사부터 우선 매칭)
     const PARTICLES = [
       "에게서", "에서는", "으로는", "에게는", "이라도",
       "에게", "에서", "으로", "부터", "까지", "조차", "마저", "처럼",
       "은", "는", "이", "가", "을", "를", "의", "에", "로", "와", "과", "도", "만", "라", "며", "고", "나", "야"
     ];
 
-    // 개역한글 요한계시록 전체 문체를 고려한 조사 분리 예외 목록
     const NO_SPLIT_WORDS = new Set([
-      // 1. 관형사형 어미 '~는' (동사·형용사)
       "읽는", "듣는", "보는", "오는", "가는", "주는", "받는", "하는", "되는", "있는", "없는",
       "지키는", "이기는", "사랑하는", "증거하는", "기도하는", "경배하는", "섬기는", "행하는",
       "참여하는", "동참하는", "기다리는", "구하는", "찾는", "두는", "갖는", "가지는", "사는",
@@ -137,8 +141,6 @@
       "가져오는", "잡는", "놓는", "여는", "닫는", "치는", "부시는", "무너뜨리는", "멸하는",
       "심판하는", "구원하는", "보호하는", "인도하는", "먹는", "마시는", "입는",
       "거하는", "머무는", "통치하는", "다스리는", "찬송하는", "노래하는", "울부짖는",
-
-      // 2. 관형사형 어미 '~은 / ~ㄴ' (과거·상태)
       "기록한", "사랑한", "증거한", "봉한", "열린", "닫힌", "죽은", "산", "살아있는",
       "같은", "다른", "모든", "많은", "큰", "작은", "높은", "낮은", "깊은", "넓은",
       "흰", "검은", "붉은", "청황색", "빛난", "단련한", "신실한", "충성된", "거룩한",
@@ -148,14 +150,10 @@
       "된", "받은", "준", "본", "들은", "만든", "창조한", "이르른", "예비한", "정한",
       "가진", "잡은", "앉은", "선", "누운", "떨어진", "올라간", "내려온", "쫓겨난",
       "묶인", "풀린", "부서진", "무너진", "타버린", "죽임당한", "찔린", "감춘", "숨긴",
-
-      // 3. 대명사·지시어·수관형사 (조사 분리 시 1글자만 남는 단어)
       "이는", "나는", "너는", "그는", "그녀는", "우리는", "너희는", "그들은", "이것이", "그것이",
       "누구", "누가", "무엇", "무엇이", "어느", "이런", "그런", "저런", "이", "그", "저",
       "새", "옛", "첫", "둘째", "셋째", "넷째", "다섯째", "여섯째", "일곱째", "마지막",
       "온", "각", "매", "몇", "한", "두", "세", "네", "일곱", "열", "열두",
-
-      // 4. 개역한글 특유 어미·부사·접속어
       "가로되", "가라사대", "볼찌어다", "보라", "들으라", "아멘", "할렐루야", "마라나타",
       "그러나", "그러므로", "그러하리라", "곧", "또", "또한", "및", "혹", "만일", "비록",
       "반드시", "속히", "이미", "아직", "이제", "장차", "전에도", "이제도", "영원히",
@@ -163,8 +161,6 @@
       "심히", "크게", "높이", "깊이", "멀리", "가까이", "여기", "거기", "저기", "어디",
       "이같이", "그같이", "이와같이", "어찌", "얼마나", "모두", "다", "서로", "스스로",
       "먼저", "나중", "처음", "끝", "항상", "자주", "잠시", "잠깐", "이때", "그때",
-
-      // 5. 끝 글자가 조사처럼 보이지만 한 단어인 명사 (요한계시록 빈출)
       "바다", "하늘", "나라", "사자", "제사장", "선지자", "장로", "목자", "증인", "형제",
       "자매", "신부", "아내", "여자", "아이", "아들", "아버지", "하나님", "예수", "그리스도",
       "성령", "천사", "마귀", "사단", "짐승", "용", "뱀", "황충", "개구리", "말", "어린양",
@@ -176,7 +172,6 @@
       "평강", "생명", "구원", "승리", "인내", "믿음", "소망", "사랑", "진리", "의"
     ]);
 
-    // 앞말과 자연스럽게 묶이는 의존명사(1~2글자)
     const BOUND_NOUNS = new Set(["자", "자들", "것", "것들", "일", "때", "곳", "이", "이들", "바", "줄", "수"]);
 
     const startChapterEl = document.getElementById("start-chapter");
@@ -198,13 +193,11 @@
     let currentVerses = [];
     let currentLevel = 1;
 
-    // 1~22장 콤보박스 생성
     for (let ch = 1; ch <= 22; ch++) {
       startChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
       endChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
     }
 
-    // 장 선택에 맞춰 절 콤보박스(1 ~ 마지막 절) 갱신
     function updateVerseOptions(chapterEl, verseEl, isEnd = false) {
       const ch = Number(chapterEl.value);
       const maxV = CHAPTER_MAX_VERSES[ch] || 20;
@@ -216,21 +209,13 @@
       }
       verseEl.innerHTML = html;
 
-      if (prevVal >= 1 && prevVal <= maxV) {
-        verseEl.value = prevVal;
-      } else {
-        verseEl.value = isEnd ? maxV : 1;
-      }
+      if (prevVal >= 1 && prevVal <= maxV) verseEl.value = prevVal;
+      else verseEl.value = isEnd ? maxV : 1;
     }
 
-    startChapterEl.addEventListener("change", () => {
-      updateVerseOptions(startChapterEl, startVerseEl, false);
-    });
-    endChapterEl.addEventListener("change", () => {
-      updateVerseOptions(endChapterEl, endVerseEl, true);
-    });
+    startChapterEl.addEventListener("change", () => updateVerseOptions(startChapterEl, startVerseEl, false));
+    endChapterEl.addEventListener("change", () => updateVerseOptions(endChapterEl, endVerseEl, true));
 
-    // 초기 절 옵션 세팅 (계 1장 1절 ~ 1장 3절)
     updateVerseOptions(startChapterEl, startVerseEl, false);
     updateVerseOptions(endChapterEl, endVerseEl, true);
 
@@ -242,30 +227,17 @@
       else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
     }
 
-    function normalizeNoSpace(str) {
-      return (str || "").replace(/[\s·.,]/g, "").trim();
-    }
+    function normalizeNoSpace(str) { return (str || "").replace(/[\s·.,]/g, "").trim(); }
+    function normalizeSpaces(str) { return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim(); }
 
-    function normalizeSpaces(str) {
-      return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    // 어절에서 [본문 단어, 조사] 분리 (문맥 보존)
     function splitWordAndParticle(word) {
       const clean = word.trim();
-      if (NO_SPLIT_WORDS.has(clean)) {
-        return { stem: clean, particle: "" };
-      }
-
-      // 2글자 어절 끝이 '는/은/이/가'이면 동사/형용사 어미일 가능성이 높으므로 분리하지 않음
-      if (clean.length === 2 && /[는은이가]$/.test(clean)) {
-        return { stem: clean, particle: "" };
-      }
+      if (NO_SPLIT_WORDS.has(clean)) return { stem: clean, particle: "" };
+      if (clean.length === 2 && /[는은이가]$/.test(clean)) return { stem: clean, particle: "" };
 
       for (const p of PARTICLES) {
         if (clean.length > p.length && clean.endsWith(p)) {
           const stem = clean.slice(0, -p.length);
-          // 어간이 1글자뿐인데 조사 '는/은/이/가'를 떼어내려는 경우도 보존 (단, '자/것/일' 등은 예외)
           if (stem.length === 1 && !["자", "것", "일", "때", "곳", "영", "피", "해", "달", "별", "인", "책", "성", "땅"].includes(stem) && /[는은이가]$/.test(p)) {
             return { stem: clean, particle: "" };
           }
@@ -275,7 +247,6 @@
       return { stem: clean, particle: "" };
     }
 
-    // 연속된 괄호 및 '읽는 + 자(와)' 같은 문맥 괄호 하나로 병합
     function buildClozeTokens(content, level) {
       const words = content.trim().split(/\s+/);
       const candidates = words.map((w, idx) => {
@@ -284,21 +255,17 @@
       });
 
       let rawTokens = [];
-
       if (level === 1) {
-        // Level-1: 2글자 이상 어절 중에서 2~3개 선택
         const eligible = candidates.filter((c) => c.stem.length >= 2);
         const pickCount = Math.min(3, Math.max(2, eligible.length));
         const shuffled = [...eligible].sort(() => Math.random() - 0.5);
         const selectedIdx = new Set(shuffled.slice(0, pickCount).map((c) => c.idx));
-
         rawTokens = candidates.map((c) =>
           selectedIdx.has(c.idx)
             ? { type: "blank", answer: c.stem, suffix: c.particle }
             : { type: "text", text: c.raw }
         );
       } else {
-        // Level-2: 조사를 제외하고 대부분 빈칸 처리
         rawTokens = candidates.map((c) =>
           c.stem.length >= 1
             ? { type: "blank", answer: c.stem, suffix: c.particle }
@@ -306,14 +273,11 @@
         );
       }
 
-      // 1) 이어지는 빈칸 하나로 묶기
-      // 2) '읽는' + '자(와)' 처럼 관형형 + 의존명사도 하나로 묶기
       const merged = [];
       for (const tok of rawTokens) {
         const prev = merged[merged.length - 1];
         const prevEndsModifier = prev && prev.type === "blank" && /[는은한된인]$/.test(prev.answer);
         const currIsBoundNoun = tok.type === "blank" && BOUND_NOUNS.has(tok.answer);
-
         if (tok.type === "blank" && prev && prev.type === "blank" && (prev.suffix === "" || (prevEndsModifier && currIsBoundNoun))) {
           prev.answer = `${prev.answer} ${tok.answer}`;
           prev.suffix = tok.suffix;
@@ -321,7 +285,6 @@
           merged.push({ ...tok });
         }
       }
-
       return merged;
     }
 
@@ -364,7 +327,6 @@
       gradeBtn.disabled = false;
     }
 
-    // 문제 생성
     generateBtn.addEventListener("click", async () => {
       const sCh = Number(startChapterEl.value);
       const sVs = Number(startVerseEl.value);
@@ -405,7 +367,6 @@
       }
     });
 
-    // 다시 출제
     reshuffleBtn.addEventListener("click", () => {
       if (currentVerses.length === 0) return;
       currentLevel = Number(document.querySelector('input[name="level"]:checked').value);
@@ -413,7 +374,6 @@
       setStatus(`Level-${currentLevel} 기준으로 문제를 다시 출제했습니다.`, "info");
     });
 
-    // 채점하기 (띄어쓰기 허용, 완벽 정답은 별도 정답 표시 없음)
     gradeBtn.addEventListener("click", () => {
       const inputs = document.querySelectorAll(".cloze-input");
       let correct = 0;
@@ -421,7 +381,6 @@
       inputs.forEach((inp) => {
         const userRaw = inp.value.trim();
         const ansRaw = inp.dataset.answer.trim();
-
         const isCorrectNoSpace = normalizeNoSpace(userRaw) !== "" && normalizeNoSpace(userRaw) === normalizeNoSpace(ansRaw);
         const isExactSpacing = normalizeSpaces(userRaw) === normalizeSpaces(ansRaw);
 
@@ -453,12 +412,8 @@
       window.scrollTo({ top: 0, behavior: "smooth" });
     });
 
-    // 원문 보기 토글 + 자동 스크롤
     showOriginBtn.addEventListener("click", () => {
-      if (currentVerses.length === 0) {
-        alert("먼저 [문제 생성] 버튼을 눌러주세요.");
-        return;
-      }
+      if (currentVerses.length === 0) return;
       const isHidden = originSection.classList.contains("hidden");
       if (isHidden) {
         originSection.classList.remove("hidden");
