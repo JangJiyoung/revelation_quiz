@@ -129,16 +129,16 @@
 
       <!-- 2. 생성 완료 안내 화면 (시안 적용) -->
       <div id="create-complete-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-6 sm:p-8 text-center animate-bounce-in">
-        <div class="rounded-2xl border-2 border-indigo-400 bg-indigo-50/70 px-6 py-10 mb-6">
-          <p class="text-lg sm:text-xl font-bold text-indigo-800 leading-relaxed">
-            퀴즈가 생성되고<br />
+        <div class="rounded-2xl border-2 border-emerald-400 bg-emerald-50/70 px-6 py-10 mb-6">
+          <p class="text-lg sm:text-xl font-bold text-emerald-800 leading-relaxed">
+            제목 퀴즈가 생성되고<br />
             대상자별로 배정되었습니다.
           </p>
         </div>
 
         <button id="confirm-complete-btn" type="button"
           class="w-full h-12 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold shadow-md active:scale-[0.98] transition">
-          확인
+          확인 (메인으로)
         </button>
       </div>
 
@@ -496,9 +496,6 @@
           return;
         }
 
-        // 시안대로 출제 설정 폼을 숨기고 완료 안내 화면 + 실시간 순위표 표시
-        createFormCard.classList.add("hidden");
-        createCompleteCard.classList.remove("hidden");
         adminRankingCard.classList.remove("hidden");
         renderRankingFromServer(quizId, adminRankingContainer);
       } catch (err) {
