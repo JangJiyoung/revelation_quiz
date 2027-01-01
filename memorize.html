@@ -14,18 +14,20 @@
 
   <div class="max-w-4xl mx-auto px-4 py-6 sm:py-10">
     <!-- 헤더 -->
+    <!-- 헤더 -->
     <header class="text-center mb-6 sm:mb-8 relative">
-      <a href="index.html" class="absolute left-0 top-1 text-xs sm:text-sm font-bold text-slate-600 hover:text-emerald-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-xs">
+      <a href="index.html"
+        class="absolute left-0 top-1 text-xs sm:text-sm font-bold text-slate-600 hover:text-indigo-700 bg-white border border-slate-200 px-3 py-1.5 rounded-lg shadow-xs transition">
         ← 메인
       </a>
-      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 text-emerald-700 text-xs sm:text-sm font-bold mb-2">
-        📖 계시록 암송 훈련
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-100 text-indigo-700 text-xs sm:text-sm font-bold mb-2">
+        📖 계시록 23장 암송 챌린지
       </div>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-        성경절 괄호넣기 퀴즈
+        계시록 장별 제목 퀴즈
       </h1>
-      <p class="text-sm sm:text-base text-slate-500 mt-1">
-        범위와 난이도를 설정해 문제를 생성하고 빈칸을 채워보세요.
+      <p id="header-subtitle" class="text-sm sm:text-base text-slate-500 mt-1">
+        출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.
       </p>
     </header>
 
@@ -206,6 +208,7 @@
       return { stem: clean, particle: "" };
     }
 
+    // 연속된 괄호(조사가 없는 빈칸)를 하나로 병합
     function buildClozeTokens(content, level) {
       const words = content.trim().split(/\s+/);
       const candidates = words.map((w, idx) => {
@@ -213,24 +216,40 @@
         return { idx, stem, particle, raw: w };
       });
 
+      let rawTokens = [];
+
       if (level === 1) {
         const eligible = candidates.filter((c) => c.stem.length >= 2);
         const pickCount = Math.min(3, Math.max(2, eligible.length));
         const shuffled = [...eligible].sort(() => Math.random() - 0.5);
         const selectedIdx = new Set(shuffled.slice(0, pickCount).map((c) => c.idx));
 
-        return candidates.map((c) =>
+        rawTokens = candidates.map((c) =>
           selectedIdx.has(c.idx)
             ? { type: "blank", answer: c.stem, suffix: c.particle }
             : { type: "text", text: c.raw }
         );
       } else {
-        return candidates.map((c) =>
+        rawTokens = candidates.map((c) =>
           c.stem.length >= 1
             ? { type: "blank", answer: c.stem, suffix: c.particle }
             : { type: "text", text: c.raw }
         );
       }
+
+      // 이어지는 빈칸(앞 토큰에 조사 suffix가 없는 blank) 하나로 묶기
+      const merged = [];
+      for (const tok of rawTokens) {
+        const prev = merged[merged.length - 1];
+        if (tok.type === "blank" && prev && prev.type === "blank" && prev.suffix === "") {
+          prev.answer = `${prev.answer} ${tok.answer}`;
+          prev.suffix = tok.suffix;
+        } else {
+          merged.push({ ...tok });
+        }
+      }
+
+      return merged;
     }
 
     function renderQuiz(verses, level) {
@@ -247,7 +266,7 @@
         const header = `<div class="text-sm font-extrabold text-emerald-700 mb-2">계 ${v.chapter}장 ${v.verse}절</div>`;
         const body = tokens.map((t) => {
           if (t.type === "text") return `<span>${t.text}</span>`;
-          const width = Math.max(54, t.answer.length * 18);
+          const width = Math.min(320, Math.max(60, t.answer.length * 17 + 16));
           return `<span class="inline-flex items-baseline whitespace-nowrap"><span class="text-slate-400 font-bold">(</span><input type="text" data-answer="${t.answer}" style="width:${width}px" class="cloze-input px-1 py-0.5 border-b-2 border-indigo-400 bg-indigo-50/50 text-center font-bold text-slate-900 focus:outline-none focus:border-indigo-700" /><span class="text-slate-400 font-bold">)</span><span class="text-slate-700">${t.suffix}</span></span>`;
         }).join(" ");
 
