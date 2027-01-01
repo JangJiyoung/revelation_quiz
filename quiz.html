@@ -60,7 +60,6 @@
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-          <!-- 문항 수 콤보박스 -->
           <div class="md:col-span-4">
             <label for="question-count-select" class="block text-sm font-bold text-slate-700 mb-1.5">
               문항 수 선택
@@ -80,7 +79,6 @@
             </select>
           </div>
 
-          <!-- 대상자 Select 박스형 드롭다운 -->
           <div class="md:col-span-5 relative" id="target-dropdown-wrapper">
             <label class="block text-sm font-bold text-slate-700 mb-1.5">
               응시 대상자 지정
@@ -95,7 +93,6 @@
               </svg>
             </button>
 
-            <!-- 펼쳐지는 체크박스 패널 -->
             <div id="target-dropdown-panel" class="hidden absolute z-30 left-0 right-0 mt-2 bg-white rounded-2xl shadow-2xl border border-slate-200 p-4 w-full md:w-[460px]">
               <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-100">
                 <span id="selected-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-indigo-100 text-indigo-700">
@@ -110,16 +107,7 @@
 
               <div id="target-checkbox-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2 max-h-60 overflow-y-auto pr-1 mb-3"></div>
 
-              <!-- 기타 대상자 추가 -->
-              <div class="flex gap-2 pt-2 border-t border-slate-100">
-                <input id="custom-target-input" type="text" placeholder="기타 대상자 이름 입력"
-                  class="flex-1 h-9 px-3 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400" />
-                <button id="add-custom-target-btn" type="button" class="px-3 h-9 rounded-lg bg-slate-800 text-white text-xs font-bold hover:bg-slate-700">
-                  추가
-                </button>
-              </div>
-
-              <div class="mt-3 flex justify-end">
+              <div class="flex justify-end pt-2 border-t border-slate-100">
                 <button id="close-target-dropdown-btn" type="button" class="w-full sm:w-auto px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-bold hover:bg-indigo-700">
                   선택 완료
                 </button>
@@ -127,7 +115,6 @@
             </div>
           </div>
 
-          <!-- 문제 생성 버튼 -->
           <div class="md:col-span-3">
             <button id="create-quiz-btn" type="button" class="w-full h-11 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-500 text-white font-bold shadow-md hover:opacity-95 active:scale-[0.98] transition">
               문제 생성 & URL 발급
@@ -135,11 +122,10 @@
           </div>
         </div>
 
-        <!-- 생성된 URL 안내 박스 -->
         <div id="generated-link-box" class="hidden mt-6 p-4 rounded-xl bg-indigo-50 border border-indigo-200">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
             <p class="text-sm font-bold text-indigo-900">
-              ✅ 퀴즈가 생성되었습니다! 아래 링크를 대상자에게 공유하세요.
+              ✅ 퀴즈가 생성되고 대상자별로 DB에 배정되었습니다!
             </p>
             <span id="generated-quiz-meta" class="text-xs font-semibold text-indigo-600"></span>
           </div>
@@ -158,7 +144,7 @@
         </div>
       </div>
 
-      <!-- 실시간 순위표 -->
+      <!-- 실시간 순위표 (DB 연동) -->
       <div class="bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
         <div class="flex items-center justify-between mb-4">
           <h2 class="text-lg font-bold text-slate-800">🏆 실시간 점수 및 순위</h2>
@@ -195,9 +181,9 @@
           <button id="retry-wrong-btn" type="button" class="hidden px-4 py-2 rounded-xl bg-amber-500 text-white text-sm font-bold hover:bg-amber-600">
             틀린 문제만 다시 도전
           </button>
-          <button id="go-admin-btn" type="button" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">
-            출제자 화면으로
-          </button>
+          <a href="index.html" class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200">
+            메인으로 돌아가기
+          </a>
         </div>
       </div>
 
@@ -215,13 +201,13 @@
       </div>
 
       <div id="participant-ranking-card" class="hidden bg-white rounded-2xl shadow-lg border border-slate-100 p-5 sm:p-6">
-        <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 현재 응시 순위</h2>
+        <h2 class="text-lg font-bold text-slate-800 mb-4">🏆 실시간 응시 순위</h2>
         <div id="participant-ranking-container"></div>
       </div>
     </section>
   </div>
 
-  <!-- 이름 재확인 모달 -->
+  <!-- 본인 확인 모달 -->
   <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-bounce-in">
       <div class="text-3xl mb-2">🙋</div>
@@ -234,7 +220,7 @@
     </div>
   </div>
 
-  <!-- 제출 여부 재확인 모달 -->
+  <!-- 제출 확인 모달 -->
   <div id="submit-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 text-center animate-bounce-in">
       <div class="text-3xl mb-2">📝</div>
@@ -297,23 +283,16 @@
       { id: 23, chapter: "계 22장", title: "생명나무가 있는 거룩한 성" }
     ];
 
-    const DEFAULT_TARGETS = [
-      "김현범회장", "이우연총무", "진형권회계", "최명순서기", "김수희교육부장",
-      "추영선전도부장", "김미희신앙관리부장", "장지영기획부장", "오흥세후생복지부장",
-      "장종진봉교부장", "김주한섭외부장", "새신부장", "강승진1팀장", "이동섭2팀장",
-      "김태성3팀장", "박성용4팀장", "주원규5팀장", "김진호6팀장", "박재헌7팀장",
-      "김성래8팀장", "최병삼"
-    ];
-
-    let allTargets = [];
-    let selectedTargets = new Set();
+    let allTargetMembers = []; // [{ member_id, name }]
+    let selectedTargetIds = new Set();
     let currentQuiz = null;
     let currentUserName = "";
+    let currentMemberId = "";
     let activeQuestions = [];
     let wrongQuestions = [];
+    let isRetryMode = false;
 
     const STORAGE_KEY_QUIZZES = "rev_quiz_sessions_v1";
-    const STORAGE_KEY_RESULTS = "rev_quiz_results_v1";
 
     function normalizeText(str) { return (str || "").replace(/[\s·.,]/g, "").trim(); }
     function normalizeSpaces(str) { return (str || "").replace(/[·.,]/g, " ").replace(/\s+/g, " ").trim(); }
@@ -322,10 +301,6 @@
       try { return JSON.parse(localStorage.getItem(STORAGE_KEY_QUIZZES) || "{}"); } catch { return {}; }
     }
     function saveStoredQuizzes(obj) { localStorage.setItem(STORAGE_KEY_QUIZZES, JSON.stringify(obj)); }
-    function getStoredResults() {
-      try { return JSON.parse(localStorage.getItem(STORAGE_KEY_RESULTS) || "{}"); } catch { return {}; }
-    }
-    function saveStoredResults(obj) { localStorage.setItem(STORAGE_KEY_RESULTS, JSON.stringify(obj)); }
 
     function encodeQuizData(quizObj) { return btoa(unescape(encodeURIComponent(JSON.stringify(quizObj)))); }
     function decodeQuizData(encoded) {
@@ -345,8 +320,6 @@
     const targetCheckboxGrid = document.getElementById("target-checkbox-grid");
     const selectAllTargetsBtn = document.getElementById("select-all-targets-btn");
     const deselectAllTargetsBtn = document.getElementById("deselect-all-targets-btn");
-    const customTargetInput = document.getElementById("custom-target-input");
-    const addCustomTargetBtn = document.getElementById("add-custom-target-btn");
     const closeTargetDropdownBtn = document.getElementById("close-target-dropdown-btn");
 
     const questionCountSelect = document.getElementById("question-count-select");
@@ -382,7 +355,6 @@
     const resultTitle = document.getElementById("result-title");
     const resultDesc = document.getElementById("result-desc");
     const retryWrongBtn = document.getElementById("retry-wrong-btn");
-    const goAdminBtn = document.getElementById("go-admin-btn");
 
     const adminRankingContainer = document.getElementById("admin-ranking-container");
     const participantRankingCard = document.getElementById("participant-ranking-card");
@@ -390,50 +362,51 @@
     const refreshRankingBtn = document.getElementById("refresh-ranking-btn");
 
     function updateTargetSummary() {
-      const list = Array.from(selectedTargets);
-      const count = list.length;
+      const selected = allTargetMembers.filter((m) => selectedTargetIds.has(m.member_id));
+      const count = selected.length;
       selectedCountBadge.textContent = `${count}명 선택됨`;
+
       if (count === 0) {
         targetDropdownLabel.textContent = `대상자 선택 (0명 선택됨)`;
         targetDropdownLabel.className = "truncate text-sm sm:text-base font-semibold text-slate-500";
       } else if (count <= 3) {
-        targetDropdownLabel.textContent = `${list.join(", ")} (${count}명)`;
+        targetDropdownLabel.textContent = `${selected.map((m) => m.name).join(", ")} (${count}명)`;
         targetDropdownLabel.className = "truncate text-sm sm:text-base font-bold text-indigo-700";
       } else {
-        targetDropdownLabel.textContent = `${list.slice(0, 3).join(", ")} 외 ${count - 3}명 (${count}명)`;
+        targetDropdownLabel.textContent = `${selected.slice(0, 3).map((m) => m.name).join(", ")} 외 ${count - 3}명 (${count}명)`;
         targetDropdownLabel.className = "truncate text-sm sm:text-base font-bold text-indigo-700";
       }
     }
 
     function renderTargetCheckboxes() {
-      if (allTargets.length === 0) {
+      if (allTargetMembers.length === 0) {
         targetCheckboxGrid.innerHTML = `<p class="col-span-full text-xs text-slate-400 text-center py-3">조회된 대상자가 없습니다.</p>`;
         updateTargetSummary();
         return;
       }
 
-      targetCheckboxGrid.innerHTML = allTargets.map((name) => {
-        const checked = selectedTargets.has(name);
+      targetCheckboxGrid.innerHTML = allTargetMembers.map((m) => {
+        const checked = selectedTargetIds.has(m.member_id);
         const cls = checked
           ? "bg-indigo-50 border-indigo-300 text-indigo-800"
           : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
         return `
           <label class="flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors ${cls}">
-            <input type="checkbox" class="target-checkbox accent-indigo-600" value="${name}" ${checked ? "checked" : ""} />
-            <span class="truncate">${name}</span>
+            <input type="checkbox" class="target-checkbox accent-indigo-600" value="${m.member_id}" ${checked ? "checked" : ""} />
+            <span class="truncate">${m.name}</span>
           </label>
         `;
       }).join("");
 
       targetCheckboxGrid.querySelectorAll(".target-checkbox").forEach((cb) => {
         cb.addEventListener("change", (e) => {
-          const val = e.target.value;
+          const id = e.target.value;
           const label = e.target.closest("label");
           if (e.target.checked) {
-            selectedTargets.add(val);
+            selectedTargetIds.add(id);
             label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-indigo-50 border-indigo-300 text-indigo-800";
           } else {
-            selectedTargets.delete(val);
+            selectedTargetIds.delete(id);
             label.className = "flex items-center gap-2 px-2.5 py-2 rounded-xl border text-xs sm:text-sm font-semibold cursor-pointer select-none transition-colors bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100";
           }
           updateTargetSummary();
@@ -463,41 +436,34 @@
     });
 
     selectAllTargetsBtn.addEventListener("click", () => {
-      allTargets.forEach((n) => selectedTargets.add(n));
+      allTargetMembers.forEach((m) => selectedTargetIds.add(m.member_id));
       renderTargetCheckboxes();
     });
     deselectAllTargetsBtn.addEventListener("click", () => {
-      selectedTargets.clear();
+      selectedTargetIds.clear();
       renderTargetCheckboxes();
-    });
-    addCustomTargetBtn.addEventListener("click", () => {
-      const val = customTargetInput.value.trim();
-      if (!val) return;
-      if (!allTargets.includes(val)) allTargets.push(val);
-      selectedTargets.add(val);
-      customTargetInput.value = "";
-      renderTargetCheckboxes();
-    });
-    customTargetInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") addCustomTargetBtn.click();
     });
 
-    createQuizBtn.addEventListener("click", () => {
+    // 문제 생성 & DB(quiz_assignments) 저장
+    createQuizBtn.addEventListener("click", async () => {
       const count = parseInt(questionCountSelect.value, 10);
-      const targets = selectedTargets.size > 0 ? Array.from(selectedTargets) : [...allTargets];
-      if (targets.length === 0) {
+      const pickedMembers = selectedTargetIds.size > 0
+        ? allTargetMembers.filter((m) => selectedTargetIds.has(m.member_id))
+        : [...allTargetMembers];
+
+      if (pickedMembers.length === 0) {
         alert("응시 대상자를 1명 이상 선택해 주세요.");
         return;
       }
 
       const shuffled = [...REVELATION_DATA].sort(() => Math.random() - 0.5);
-      const picked = shuffled.slice(0, count);
+      const pickedQuestions = shuffled.slice(0, count);
       const quizId = "q_" + Date.now();
 
       const quizObj = {
         id: quizId,
-        questionIds: picked.map((q) => q.id),
-        targets: targets,
+        questionIds: pickedQuestions.map((q) => q.id),
+        targets: pickedMembers.map((m) => ({ member_id: m.member_id, name: m.name })),
         createdAt: new Date().toLocaleString("ko-KR")
       };
 
@@ -510,10 +476,38 @@
       const encoded = encodeQuizData(quizObj);
       const shareUrl = `${baseUrl}?quiz=${quizId}&data=${encodeURIComponent(encoded)}`;
 
+      const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
+
+      createQuizBtn.disabled = true;
+      createQuizBtn.textContent = "저장 중...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/quiz/assign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: quizId,
+            quiz_url: shareUrl,
+            target_ids: pickedMembers.map((m) => m.member_id),
+            created_by: savedUser.login_id || ""
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          alert("DB 저장 실패: " + (data.message || ""));
+        }
+      } catch (err) {
+        console.error(err);
+        alert("서버 연결 오류로 DB에 배정하지 못했습니다.");
+      } finally {
+        createQuizBtn.disabled = false;
+        createQuizBtn.textContent = "문제 생성 & URL 발급";
+      }
+
       generatedUrlInput.value = shareUrl;
-      generatedQuizMeta.textContent = `${count}문제 · 대상자 ${targets.length}명`;
+      generatedQuizMeta.textContent = `${count}문제 · 대상자 ${pickedMembers.length}명`;
       generatedLinkBox.classList.remove("hidden");
-      renderRanking(quizId, adminRankingContainer);
+      renderRankingFromServer(quizId, adminRankingContainer);
     });
 
     copyUrlBtn.addEventListener("click", () => {
@@ -539,20 +533,34 @@
       resultBanner.classList.add("hidden");
       participantRankingCard.classList.add("hidden");
 
+      const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
+
       participantNameSelect.innerHTML = `<option value="">-- 이름을 선택하세요 --</option>` +
-        quizObj.targets.map((name) => `<option value="${name}">${name}</option>`).join("");
+        quizObj.targets.map((t) => {
+          const id = typeof t === "string" ? t : t.member_id;
+          const name = typeof t === "string" ? t : t.name;
+          const selected = savedUser.login_id && savedUser.login_id === id ? "selected" : "";
+          return `<option value="${id}" data-name="${name}" ${selected}>${name}</option>`;
+        }).join("");
     }
 
     confirmNameBtn.addEventListener("click", () => {
-      const name = participantNameSelect.value;
-      if (!name) { alert("응시자 본인의 이름을 선택해 주세요."); return; }
+      const opt = participantNameSelect.options[participantNameSelect.selectedIndex];
+      const memberId = participantNameSelect.value;
+      const name = opt?.dataset?.name || memberId;
+      if (!memberId) { alert("응시자 본인의 이름을 선택해 주세요."); return; }
+
       confirmModalText.innerHTML = `<strong class="text-indigo-700">'${name}'</strong> 님이 맞으신가요?<br><span class="text-xs text-slate-500">확인 버튼을 누르면 문제가 시작됩니다.</span>`;
       confirmModal.classList.remove("hidden");
     });
 
     cancelConfirmBtn.addEventListener("click", () => confirmModal.classList.add("hidden"));
     finalConfirmBtn.addEventListener("click", () => {
-      currentUserName = participantNameSelect.value;
+      const opt = participantNameSelect.options[participantNameSelect.selectedIndex];
+      currentMemberId = participantNameSelect.value;
+      currentUserName = opt?.dataset?.name || currentMemberId;
+      isRetryMode = false;
+
       confirmModal.classList.add("hidden");
       nameSelectCard.classList.add("hidden");
       activeQuestions = currentQuiz.questionIds
@@ -621,7 +629,7 @@
       gradeQuiz();
     });
 
-    function gradeQuiz() {
+    async function gradeQuiz() {
       let correctCount = 0;
       wrongQuestions = [];
       const cards = quizContainer.querySelectorAll(".quiz-card");
@@ -682,71 +690,91 @@
         retryWrongBtn.classList.remove("hidden");
       }
 
-      saveResult(currentQuiz.id, currentUserName, score, correctCount, total);
+      // 첫 응시 결과만 DB에 저장 (틀린 문제 다시 도전은 연습용)
+      if (!isRetryMode && currentQuiz?.id && currentMemberId) {
+        try {
+          await fetch(`${API_BASE}/api/quiz/complete`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              quiz_code: currentQuiz.id,
+              member_id: currentMemberId,
+              score,
+              correct_count: correctCount,
+              total_count: total
+            })
+          });
+        } catch (err) {
+          console.error("응시 결과 저장 오류:", err);
+        }
+      }
+
       participantRankingCard.classList.remove("hidden");
-      renderRanking(currentQuiz.id, participantRankingContainer);
-      renderRanking(currentQuiz.id, adminRankingContainer);
+      renderRankingFromServer(currentQuiz.id, participantRankingContainer);
+      renderRankingFromServer(currentQuiz.id, adminRankingContainer);
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
     retryWrongBtn.addEventListener("click", () => {
-      if (wrongQuestions.length > 0) renderQuestions(wrongQuestions);
-    });
-
-    goAdminBtn.addEventListener("click", () => {
-      participantSection.classList.add("hidden");
-      adminSection.classList.remove("hidden");
-      headerSubtitle.textContent = "출제자 모드: 대상자를 지정하고 퀴즈 URL을 생성하세요.";
-    });
-
-    function saveResult(quizId, name, score, correct, total) {
-      const allResults = getStoredResults();
-      if (!allResults[quizId]) allResults[quizId] = [];
-      allResults[quizId].push({
-        name, score, correct, total,
-        submittedAt: new Date().toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
-      });
-      allResults[quizId].sort((a, b) => b.score - a.score);
-      saveStoredResults(allResults);
-    }
-
-    function renderRanking(quizId, container) {
-      const allResults = getStoredResults();
-      const list = allResults[quizId] || [];
-      if (list.length === 0) {
-        container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">아직 제출된 응시 결과가 없습니다.</p>`;
-        return;
+      if (wrongQuestions.length > 0) {
+        isRetryMode = true;
+        renderQuestions(wrongQuestions);
       }
-      container.innerHTML = `
-        <div class="overflow-x-auto">
-          <table class="w-full text-sm text-left border-collapse">
-            <thead>
-              <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
-                <th class="py-2.5 px-3 font-bold">순위</th>
-                <th class="py-2.5 px-3 font-bold">응시자</th>
-                <th class="py-2.5 px-3 font-bold text-center">점수</th>
-                <th class="py-2.5 px-3 font-bold text-center">정답 수</th>
-                <th class="py-2.5 px-3 font-bold text-right">제출 시간</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${list.map((r, i) => `
-                <tr class="border-b border-slate-100 hover:bg-indigo-50/40">
-                  <td class="py-2.5 px-3 font-extrabold text-indigo-700">${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
-                  <td class="py-2.5 px-3 font-semibold text-slate-800">${r.name}</td>
-                  <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${r.score}점</td>
-                  <td class="py-2.5 px-3 text-center text-slate-600">${r.correct}/${r.total}</td>
-                  <td class="py-2.5 px-3 text-right text-slate-400 text-xs">${r.submittedAt}</td>
+    });
+
+    async function renderRankingFromServer(quizCode, container) {
+      if (!quizCode) return;
+      container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">순위를 불러오는 중...</p>`;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/quiz/ranking?quiz_code=${encodeURIComponent(quizCode)}`);
+        const data = await res.json();
+        const list = (data.ok && Array.isArray(data.ranking)) ? data.ranking : [];
+
+        if (list.length === 0) {
+          container.innerHTML = `<p class="text-sm text-slate-400 text-center py-4">아직 제출된 응시 결과가 없습니다.</p>`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+              <thead>
+                <tr class="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <th class="py-2.5 px-3 font-bold">순위</th>
+                  <th class="py-2.5 px-3 font-bold">응시자</th>
+                  <th class="py-2.5 px-3 font-bold text-center">점수</th>
+                  <th class="py-2.5 px-3 font-bold text-center">정답 수</th>
+                  <th class="py-2.5 px-3 font-bold text-right">제출 시간</th>
                 </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
+              </thead>
+              <tbody>
+                ${list.map((r, i) => {
+                  const tStr = r.submitted_at
+                    ? new Date(r.submitted_at).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" })
+                    : "-";
+                  return `
+                    <tr class="border-b border-slate-100 hover:bg-indigo-50/40">
+                      <td class="py-2.5 px-3 font-extrabold text-indigo-700">${i === 0 ? "🥇 1위" : i === 1 ? "🥈 2위" : i === 2 ? "🥉 3위" : `${i + 1}위`}</td>
+                      <td class="py-2.5 px-3 font-semibold text-slate-800">${r.name}</td>
+                      <td class="py-2.5 px-3 text-center font-extrabold text-slate-900">${r.score}점</td>
+                      <td class="py-2.5 px-3 text-center text-slate-600">${r.correct_count}/${r.total_count}</td>
+                      <td class="py-2.5 px-3 text-right text-slate-400 text-xs">${tStr}</td>
+                    </tr>
+                  `;
+                }).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+        container.innerHTML = `<p class="text-sm text-rose-500 text-center py-4">순위 조회 중 오류가 발생했습니다.</p>`;
+      }
     }
 
     refreshRankingBtn.addEventListener("click", () => {
-      if (currentQuiz) renderRanking(currentQuiz.id, adminRankingContainer);
+      if (currentQuiz) renderRankingFromServer(currentQuiz.id, adminRankingContainer);
     });
 
     function launchConfetti() {
@@ -784,16 +812,15 @@
     async function loadTargetsFromServer() {
       const saved = sessionStorage.getItem("quiz_user");
       if (!saved) {
-        allTargets = [...DEFAULT_TARGETS];
-        renderTargetCheckboxes();
+        alert("로그인이 필요합니다.");
+        window.location.href = "index.html";
         return;
       }
 
       let user = null;
       try { user = JSON.parse(saved); } catch {}
       if (!user || !user.login_id) {
-        allTargets = [...DEFAULT_TARGETS];
-        renderTargetCheckboxes();
+        window.location.href = "index.html";
         return;
       }
 
@@ -803,20 +830,16 @@
         const res = await fetch(`${API_BASE}/api/targets?login_id=${encodeURIComponent(user.login_id)}`);
         const data = await res.json();
 
-        if (data.ok && Array.isArray(data.targets)) {
-          allTargets = data.targets;
-          selectedTargets.clear();
+        if (data.ok && Array.isArray(data.target_members)) {
+          allTargetMembers = data.target_members;
+          selectedTargetIds.clear();
           renderTargetCheckboxes();
         } else {
           alert(data.message || "대상자 목록을 불러오지 못했습니다.");
-          allTargets = [...DEFAULT_TARGETS];
-          renderTargetCheckboxes();
         }
       } catch (err) {
         console.error(err);
         alert("서버 연결 오류로 대상자 목록을 불러오지 못했습니다.");
-        allTargets = [...DEFAULT_TARGETS];
-        renderTargetCheckboxes();
       }
     }
 
