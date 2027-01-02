@@ -18,13 +18,14 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; 
-           -webkit-user-select: none;
-           -moz-user-select: none;
-           -ms-user-select: none;
-            user-select: none;
-           -webkit-touch-callout: none;
-         }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
     input, textarea, select {
       -webkit-user-select: text;
       -moz-user-select: text;
@@ -35,9 +36,7 @@
 </head>
 <body class="min-h-[100dvh] bg-white sm:bg-slate-50 text-slate-800">
 
-  <!-- =========================================================
-       1. 로그인 화면 (모바일: 꽉 찬 중앙 / PC: 깔끔한 카드)
-  ========================================================== -->
+  <!-- 1. 로그인 화면 -->
   <div id="login-wrapper" class="min-h-[100dvh] w-full flex items-center justify-center p-0 sm:p-6 bg-white sm:bg-gradient-to-br sm:from-slate-50 sm:via-white sm:to-sky-50">
     <div id="login-box" class="bg-white w-full sm:max-w-sm sm:rounded-3xl sm:shadow-xl sm:border sm:border-slate-100 p-7 sm:p-9">
       <div class="text-center mb-10 mt-2">
@@ -67,14 +66,10 @@
     </div>
   </div>
 
-  <!-- =========================================================
-       2. 로그인 후 앱 컨테이너
-       - 모바일: 바깥 테두리 없이 100% 전체 화면
-       - PC: 전체 폭 헤더 + 중앙 max-w-4xl 3열 대시보드
-  ========================================================== -->
+  <!-- 2. 로그인 후 앱 컨테이너 -->
   <div id="app-shell" class="hidden min-h-[100dvh] w-full flex flex-col bg-white sm:bg-slate-50">
 
-    <!-- 공통 상단 헤더 (전체 폭) -->
+    <!-- 공통 상단 헤더 -->
     <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs">
       <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
         <button id="header-back-btn" type="button" aria-label="뒤로가기"
@@ -125,15 +120,12 @@
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-        <!-- 1. 계시록 퀴즈 (두 번째 이미지 SVG 적용) -->
+        <!-- 1. 계시록 퀴즈 -->
         <button id="btn-open-quiz-menu" type="button"
           class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
           <svg class="w-12 h-12 sm:w-14 sm:h-14 text-[#140082]" viewBox="0 0 100 100" fill="none">
-            <!-- 하단이 열린 원형 테두리 -->
             <path d="M 35 90 A 44 44 0 1 1 65 90" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" />
-            <!-- 둥근 물음표 상단 곡선 -->
             <path d="M 35 41 C 35 28 43 22 51 22 C 60 22 66 28 66 36 C 66 44 59 48 54 53 C 51 56 50 59 50 64" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
-            <!-- 물음표 아래 점 -->
             <circle cx="50" cy="84" r="7.5" fill="currentColor" />
           </svg>
           <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 퀴즈</span>
@@ -223,39 +215,9 @@
         <div id="created-quizzes-list" class="space-y-3"></div>
       </div>
     </main>
-
-    <!-- [뷰 B] 계시록 퀴즈 서브 메뉴 + 내가 출제한 시험 목록 -->
-    <main id="view-quiz-menu" class="hidden flex-1 w-full max-w-4xl mx-auto p-5 sm:p-8">
-      <div class="grid grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-6">
-        <button onclick="location.href='quiz.html'" type="button"
-          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-indigo-50 hover:border-indigo-500 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-800 flex items-center justify-center text-slate-900 font-black text-xl sm:text-2xl relative">
-            <span class="absolute -top-2 bg-white px-1 text-[9px] font-extrabold tracking-tighter">QUIZ</span>
-            ?
-          </div>
-          <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 제목</span>
-          <span class="hidden sm:block text-xs text-slate-500">장별 제목 출제 및 시험</span>
-        </button>
-
-        <button onclick="location.href='memorize.html'" type="button"
-          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-emerald-50 hover:border-emerald-500 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
-          </svg>
-          <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 암기</span>
-          <span class="hidden sm:block text-xs text-slate-500">성경절 괄호넣기 훈련</span>
-        </button>
-      </div>
-
-      <!-- 출제자가 생성한 시험 목록 -->
-      <div id="created-quizzes-section" class="hidden max-w-2xl mx-auto mt-8 pt-6 border-t border-slate-200">
-        <h3 class="text-sm font-extrabold text-slate-500 mb-3 px-1">📋 내가 출제한 시험 목록</h3>
-        <div id="created-quizzes-list" class="space-y-3"></div>
-      </div>
-    </main>
   </div>
 
-  <!-- 3. 개선된 안내 모달 -->
+  <!-- 3. 안내 모달 -->
   <div id="notice-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
       <div id="notice-icon" class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-indigo-50 text-3xl flex items-center justify-center">
@@ -368,7 +330,6 @@
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
-        <!-- 응시율 요약 -->
         <div class="bg-slate-50 rounded-2xl p-4 border border-slate-200">
           <div class="flex items-center justify-between text-sm font-bold mb-2">
             <span class="text-slate-600">전체 응시율</span>
@@ -379,13 +340,11 @@
           </div>
         </div>
 
-        <!-- 응시 완료자 (순위 & 점수) -->
         <div>
           <h3 class="text-sm font-extrabold text-emerald-700 mb-2">✅ 응시 완료 (점수 및 순위)</h3>
           <div id="detail-completed-list" class="space-y-2 text-sm"></div>
         </div>
 
-        <!-- 미응시자 명단 -->
         <div>
           <h3 class="text-sm font-extrabold text-rose-600 mb-2">⏳ 미응시자</h3>
           <div id="detail-pending-list" class="flex flex-wrap gap-1.5 text-xs"></div>
@@ -546,7 +505,7 @@
 
         createdQuizzesList.innerHTML = data.quizzes.map((q) => {
           const isMem = q.quiz_type === "계시록 암기";
-          const borderCls = isMem ? "border-emerald-700/60 hover:bg-emerald-50" : "border-sky-700/60 hover:bg-sky-50";
+          const borderCls = isMem ? "border-emerald-700/60 hover:bg-emerald-50" : "border-slate-300 hover:bg-slate-50";
           const badgeCls = isMem ? "bg-emerald-100 text-emerald-700" : "bg-indigo-100 text-indigo-700";
           return `
             <button type="button" onclick="openQuizDetail('${q.quiz_code}')"
@@ -569,7 +528,6 @@
       }
     }
 
-    // 시험 상세 현황 모달 열기 (에러 처리 보완)
     async function openQuizDetail(quizCode) {
       selectedQuizCode = quizCode;
       quizDetailModal.classList.remove("hidden");
@@ -626,7 +584,6 @@
       }
     }
 
-    // 상세 현황 모달 닫기 (X 버튼, 닫기 버튼, 배경 클릭)
     const closeDetailModal = () => quizDetailModal.classList.add("hidden");
     closeDetailModalX.addEventListener("click", closeDetailModal);
     closeDetailModalBtn.addEventListener("click", closeDetailModal);
@@ -634,19 +591,16 @@
       if (e.target === quizDetailModal) closeDetailModal();
     });
 
-    // 문제 삭제 버튼 클릭 -> 삭제 재확인 모달 열기
     btnRequestDeleteQuiz.addEventListener("click", () => {
       if (!selectedQuizCode) return;
       deleteConfirmModal.classList.remove("hidden");
     });
 
-    // 삭제 재확인 모달 닫기 (취소 버튼, 배경 클릭)
     cancelDeleteBtn.addEventListener("click", () => deleteConfirmModal.classList.add("hidden"));
     deleteConfirmModal.addEventListener("click", (e) => {
       if (e.target === deleteConfirmModal) deleteConfirmModal.classList.add("hidden");
     });
 
-    // 삭제 재확인 모달 [삭제] 버튼 클릭 -> 실제 DB 삭제 실행
     finalDeleteBtn.addEventListener("click", async () => {
       if (!selectedQuizCode || !currentUser?.login_id) return;
       try {
@@ -675,7 +629,7 @@
         showNotice("오류", "서버 연결 오류로 삭제하지 못했습니다.", "⚠️");
       }
     });
-    
+
     function showView(viewName) {
       moreMenuDropdown.classList.add("hidden");
       if (viewName === "main") {
