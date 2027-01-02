@@ -7,7 +7,20 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; }
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] bg-gradient-to-br from-emerald-50 via-white to-sky-50 text-slate-800 flex flex-col">
@@ -64,7 +77,7 @@
 
       <!-- 응시 대상자 선택 드롭다운 -->
       <div class="relative mb-5" id="target-dropdown-wrapper">
-        <label class="block text-xs font-extrabold text-slate-700 mb-2">응시 대상자 지정 (선택 시 DB에 시험 배정)</label>
+        <label class="block text-xs font-extrabold text-slate-700 mb-2">응시 대상자 지정 (필수 선택)</label>
         <button id="target-dropdown-btn" type="button" aria-expanded="false"
           class="w-full h-11 px-3.5 rounded-xl border border-slate-300 bg-white flex items-center justify-between gap-2 text-left hover:border-emerald-400 focus:outline-none focus:ring-2 focus:ring-emerald-500 transition">
           <span id="target-dropdown-label" class="truncate text-sm font-semibold text-slate-500">
@@ -102,7 +115,7 @@
         <div class="flex flex-wrap justify-center gap-2.5 w-full">
           <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-indigo-200 bg-indigo-50/70 cursor-pointer font-bold text-sm text-indigo-800 min-w-[210px]">
             <input type="radio" name="level" value="1" checked class="accent-indigo-600" />
-            Level-1 (핵심 단어 2~3개)
+            Level-1 (핵심 단어 2~5개)
           </label>
           <label class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-amber-200 bg-amber-50/70 cursor-pointer font-bold text-sm text-amber-800 min-w-[210px]">
             <input type="radio" name="level" value="2" class="accent-amber-600" />
@@ -168,6 +181,23 @@
       <div id="origin-container" class="space-y-2.5 text-sm sm:text-base text-slate-700 leading-relaxed"></div>
     </section>
   </main>
+
+  <!-- 대상자 미선택 안내 모달 -->
+  <div id="target-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 text-3xl flex items-center justify-center">
+        👥
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">응시 대상자 선택</h3>
+      <p class="text-sm text-slate-600 leading-relaxed mb-6">
+        응시 대상자를 1명 이상 선택해 주세요.
+      </p>
+      <button id="close-target-alert-btn" type="button"
+        class="w-full h-11 rounded-xl bg-emerald-600 text-white text-sm font-extrabold hover:bg-emerald-700 active:scale-[0.98] transition">
+        확인
+      </button>
+    </div>
+  </div>
 
   <!-- 채점 재확인 모달 -->
   <div id="grade-confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
@@ -267,6 +297,9 @@
     const deselectAllTargetsBtn = document.getElementById("deselect-all-targets-btn");
     const closeTargetDropdownBtn = document.getElementById("close-target-dropdown-btn");
 
+    const targetAlertModal = document.getElementById("target-alert-modal");
+    const closeTargetAlertBtn = document.getElementById("close-target-alert-btn");
+
     const generateBtn = document.getElementById("generate-btn");
     const statusMsg = document.getElementById("status-msg");
     const quizSection = document.getElementById("quiz-section");
@@ -290,6 +323,13 @@
     let currentVerses = [];
     let currentLevel = 1;
     let activeQuizCode = null;
+
+    // 대상자 미선택 안내 모달 닫기
+    const closeTargetAlert = () => targetAlertModal.classList.add("hidden");
+    closeTargetAlertBtn.addEventListener("click", closeTargetAlert);
+    targetAlertModal.addEventListener("click", (e) => {
+      if (e.target === targetAlertModal) closeTargetAlert();
+    });
 
     for (let ch = 1; ch <= 22; ch++) {
       startChapterEl.innerHTML += `<option value="${ch}">${ch}</option>`;
@@ -331,7 +371,7 @@
       selectedCountBadge.textContent = `${count}명 선택됨`;
 
       if (count === 0) {
-        targetDropdownLabel.textContent = `대상자 선택 안함 (개인 연습용)`;
+        targetDropdownLabel.textContent = `대상자 선택 (0명 선택됨)`;
         targetDropdownLabel.className = "truncate text-sm font-semibold text-slate-500";
       } else if (count <= 3) {
         targetDropdownLabel.textContent = `${selected.map((m) => m.name).join(", ")} (${count}명)`;
@@ -434,7 +474,15 @@
       let rawTokens = [];
       if (level === 1) {
         const eligible = candidates.filter((c) => c.stem.length >= 2);
-        const pickCount = Math.min(3, Math.max(2, eligible.length));
+        // 절의 어절(단어) 수에 따라 빈칸 2~5개 자동 결정
+        const wordCount = eligible.length;
+        let targetCount = 2;
+        if (wordCount >= 18) targetCount = 5;
+        else if (wordCount >= 13) targetCount = 4;
+        else if (wordCount >= 8) targetCount = 3;
+        else targetCount = 2;
+
+        const pickCount = Math.min(targetCount, Math.max(2, eligible.length));
         const shuffled = [...eligible].sort(() => Math.random() - 0.5);
         const selectedIdx = new Set(shuffled.slice(0, pickCount).map((c) => c.idx));
         rawTokens = candidates.map((c) =>
@@ -483,7 +531,7 @@
         // 개인 연습 모드: [다시 출제] 표시
         reshuffleBtn.classList.remove("hidden");
       }
-      
+
       verses.forEach((v) => {
         const tokens = buildClozeTokens(v.content, level);
         const card = document.createElement("div");
@@ -553,47 +601,46 @@
         return;
       }
 
-      if (selectedTargetIds.size > 0) {
-        const quizCode = "m_" + Date.now();
-        const baseUrl = window.location.origin + window.location.pathname;
-        const quizUrl = `${baseUrl}?quiz=${quizCode}&sCh=${sCh}&sVs=${sVs}&eCh=${eCh}&eVs=${eVs}&lv=${level}`;
-        const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
+      if (selectedTargetIds.size === 0) {
+        targetAlertModal.classList.remove("hidden");
+        return;
+      }
 
-        generateBtn.disabled = true;
-        generateBtn.textContent = "배정 저장 중...";
+      const quizCode = "m_" + Date.now();
+      const baseUrl = window.location.origin + window.location.pathname;
+      const quizUrl = `${baseUrl}?quiz=${quizCode}&sCh=${sCh}&sVs=${sVs}&eCh=${eCh}&eVs=${eVs}&lv=${level}`;
+      const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
 
-        try {
-          const res = await fetch(`${API_BASE}/api/quiz/assign`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              quiz_code: quizCode,
-              quiz_url: quizUrl,
-              target_ids: Array.from(selectedTargetIds),
-              created_by: savedUser.login_id || ""
-            })
-          });
-          const data = await res.json();
-          if (!data.ok) {
-            setStatus("DB 배정 실패: " + (data.message || ""), "error");
-            return;
-          }
+      generateBtn.disabled = true;
+      generateBtn.textContent = "배정 저장 중...";
 
-          setupSection.classList.add("hidden");
-          quizSection.classList.add("hidden");
-          statusMsg.classList.add("hidden");
-          createCompleteCard.classList.remove("hidden");
-        } catch (err) {
-          console.error(err);
-          setStatus("서버 연결 오류로 배정하지 못했습니다.", "error");
-        } finally {
-          generateBtn.disabled = false;
-          generateBtn.textContent = "문제 생성 및 배정";
+      try {
+        const res = await fetch(`${API_BASE}/api/quiz/assign`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            quiz_code: quizCode,
+            quiz_url: quizUrl,
+            target_ids: Array.from(selectedTargetIds),
+            created_by: savedUser.login_id || ""
+          })
+        });
+        const data = await res.json();
+        if (!data.ok) {
+          setStatus("DB 배정 실패: " + (data.message || ""), "error");
+          return;
         }
-      } else {
-        generateBtn.disabled = true;
-        await fetchAndRenderVerses(sCh, sVs, eCh, eVs, level);
+
+        setupSection.classList.add("hidden");
+        quizSection.classList.add("hidden");
+        statusMsg.classList.add("hidden");
+        createCompleteCard.classList.remove("hidden");
+      } catch (err) {
+        console.error(err);
+        setStatus("서버 연결 오류로 배정하지 못했습니다.", "error");
+      } finally {
         generateBtn.disabled = false;
+        generateBtn.textContent = "문제 생성 및 배정";
       }
     });
 
@@ -715,7 +762,7 @@
     async function loadTargetsFromServer() {
       const savedUser = JSON.parse(sessionStorage.getItem("quiz_user") || "{}");
       if (!savedUser.login_id) {
-        targetDropdownLabel.textContent = "로그인 필요 (개인 연습만 가능)";
+        targetDropdownLabel.textContent = "로그인 필요";
         return;
       }
 
@@ -726,7 +773,7 @@
           allTargetMembers = data.target_members;
           renderTargetCheckboxes();
         } else {
-          targetDropdownLabel.textContent = "대상자 없음 (개인 연습 가능)";
+          targetDropdownLabel.textContent = "대상자 없음";
         }
       } catch (err) {
         console.error(err);
