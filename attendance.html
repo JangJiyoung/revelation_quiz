@@ -10,15 +10,11 @@
     body {
       font-family: 'Noto Sans KR', sans-serif;
       -webkit-user-select: none;
-      -moz-user-select: none;
-      -ms-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
     input, select, textarea {
       -webkit-user-select: text;
-      -moz-user-select: text;
-      -ms-user-select: text;
       user-select: text;
     }
   </style>
@@ -96,14 +92,14 @@
     </div>
   </div>
 
-  <!-- 사유 미입력 안내 모달 -->
+  <!-- 출결/사유 미입력 안내 모달 -->
   <div id="reason-alert-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
       <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 text-3xl flex items-center justify-center">
         ⚠️
       </div>
-      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">사유를 선택해 주세요</h3>
-      <p id="reason-alert-desc" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">입력 내용을 확인해 주세요</h3>
+      <div id="reason-alert-desc" class="text-sm text-slate-600 leading-relaxed mb-6"></div>
       <button id="close-reason-alert-btn" type="button"
         class="w-full h-11 rounded-xl bg-rose-600 text-white text-sm font-extrabold hover:bg-rose-700 active:scale-[0.98] transition">
         확인
@@ -202,7 +198,6 @@
       const isAccordion = user.position_name === "팀장" || user.access_level === 1;
 
       if (isAccordion) {
-        // 구역별 그룹핑 (아코디언 펼침/닫힘)
         const groups = {};
         members.forEach((m) => {
           const key = m.district_name || "미지정 구역";
@@ -231,7 +226,6 @@
           });
         });
       } else {
-        // 구역장 / 부장: 바로 리스트 표시
         listSection.innerHTML = `<div class="space-y-2">${members.map(buildMemberRowHtml).join("")}</div>`;
       }
 
@@ -257,7 +251,8 @@
         }
         targetSunday = data.target_sunday;
         loadedMembers = data.members || [];
-        currentUser = { ...currentUser, ...data.user }; // ← 추가!
+        currentUser = { ...currentUser, ...data.user };
+
         sundayDateText.textContent = `${targetSunday} (주일)`;
         roleBadgeText.textContent = `${data.user.name} · ${data.user.position_name || "회원"} (${data.user.dept_name || "-"} / ${data.user.district_name || "-"})`;
         renderMembers(data.user, loadedMembers);
@@ -267,9 +262,23 @@
       }
     }
 
-    // [출결 현황 제출] 클릭 시: 출결 미선택자 + 영상예배·결석 사유 누락자 무조건 체크
+    // [출결 현황 제출] 클릭 시: 팀장(아코디언)은 펼쳐진 구역만 점검 및 저장
     saveAllBtn.addEventListener("click", async () => {
-      const rows = Array.from(document.querySelectorAll(".attendance-row"));
+      const accordionBodies = Array.from(document.querySelectorAll(".accordion-body"));
+      let rows = [];
+
+      if (accordionBodies.length > 0) {
+        const openBodies = accordionBodies.filter((body) => !body.classList.contains("hidden"));
+        if (openBodies.length === 0) {
+          showStatus("제출할 구역을 먼저 펼쳐 주세요.", "error");
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+        rows = openBodies.flatMap((body) => Array.from(body.querySelectorAll(".attendance-row")));
+      } else {
+        rows = Array.from(document.querySelectorAll(".attendance-row"));
+      }
+
       const records = [];
       const missingStatus = [];
       const missingReasons = [];
@@ -280,7 +289,6 @@
         const memberName = row.querySelector(".font-extrabold")?.textContent?.trim() || "";
         const isExcluded = row.textContent.includes("출결제외");
 
-        // 출결이 '선택'(빈 값)이면 무조건 누락자로 수집 (출결제외 회원은 제외)
         if (status === "") {
           if (!isExcluded) {
             missingStatus.push(memberName);
@@ -288,7 +296,6 @@
           return;
         }
 
-        // 영상예배 또는 결석인데 사유가 비어 있으면 누락 목록에 추가
         if ((status === "영상예배" || status === "결석") && !reason) {
           missingReasons.push(`${memberName}(${status})`);
         }
@@ -364,7 +371,7 @@
       }
     });
 
-    // 집계 모달 열기 (상단 요약 고정 + 하단 큰 글씨 스크롤)
+    // 집계 모달 열기 (상단 요약 고정 + 하단 큰 글씨 스크롤 + 사유별 명단)
     async function openSummary() {
       summaryModal.classList.remove("hidden");
       summaryHeaderBox.innerHTML = `
@@ -389,7 +396,6 @@
         const scopeTitle = lv === 1 ? "구분" : (lv === 2 ? "부서명" : "구역명");
         const excludedText = s.excluded_names.length > 0 ? s.excluded_names.join(", ") : "없음";
 
-        // 상단 고정 박스
         summaryHeaderBox.innerHTML = `
           <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1 text-base">
             <p class="text-slate-900"><strong>${scopeTitle} :</strong> <span class="font-extrabold text-[#140082]">${s.scope_label}</span></p>
@@ -406,7 +412,6 @@
           return `<p>- ${label}(0명)</p>`;
         };
 
-        // 하단 스크롤 영역 (글씨 크게 + 사유별 명단 표시)
         summaryContent.innerHTML = `
           <div class="space-y-3 text-base sm:text-lg font-bold text-slate-800">
             <p>① 12시 예배 : <span class="text-indigo-700 font-extrabold">${s.c12}명</span></p>
