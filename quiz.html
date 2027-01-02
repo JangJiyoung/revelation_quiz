@@ -7,7 +7,19 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; }
+    body { font-family: 'Noto Sans KR', sans-serif; 
+          -webkit-user-select: none;
+          -moz-user-select: none;
+          -ms-user-select: none;
+          user-select: none;
+          -webkit-touch-callout: none;
+        }
+        input, textarea, select {
+          -webkit-user-select: text;
+          -moz-user-select: text;
+          -ms-user-select: text;
+          user-select: text;
+        }
     @keyframes bounceIn {
       0% { transform: scale(0.8); opacity: 0; }
       60% { transform: scale(1.08); opacity: 1; }
@@ -861,4 +873,20 @@
     init();
   </script>
 </body>
+<!-- 대상자 미선택 안내 모달 -->
+<div id="target-alert-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+  <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
+    <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-amber-50 text-3xl flex items-center justify-center">
+      👥
+    </div>
+    <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">응시 대상자 선택</h3>
+    <p class="text-sm text-slate-600 leading-relaxed mb-6">
+      응시 대상자를 1명 이상 선택해 주세요.
+    </p>
+    <button id="close-target-alert-btn" type="button"
+      class="w-full h-11 rounded-xl bg-indigo-600 text-white text-sm font-extrabold hover:bg-indigo-700 active:scale-[0.98] transition">
+      확인
+    </button>
+  </div>
+</div>
 </html>
