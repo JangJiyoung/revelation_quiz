@@ -257,6 +257,7 @@
         }
         targetSunday = data.target_sunday;
         loadedMembers = data.members || [];
+        currentUser = { ...currentUser, ...data.user }; // ← 추가!
         sundayDateText.textContent = `${targetSunday} (주일)`;
         roleBadgeText.textContent = `${data.user.name} · ${data.user.position_name || "회원"} (${data.user.dept_name || "-"} / ${data.user.district_name || "-"})`;
         renderMembers(data.user, loadedMembers);
@@ -266,18 +267,26 @@
       }
     }
 
-    // [출결 현황 제출] 클릭 시 영상예배·결석 사유 누락 체크 후 저장
+    // [출결 현황 제출] 클릭 시: 출결 미선택자 + 영상예배·결석 사유 누락자 무조건 체크
     saveAllBtn.addEventListener("click", async () => {
       const rows = Array.from(document.querySelectorAll(".attendance-row"));
       const records = [];
+      const missingStatus = [];
       const missingReasons = [];
 
       rows.forEach((row) => {
         const status = row.querySelector(".status-select").value;
         const reason = row.querySelector(".reason-select").value;
         const memberName = row.querySelector(".font-extrabold")?.textContent?.trim() || "";
+        const isExcluded = row.textContent.includes("출결제외");
 
-        if (status === "") return;
+        // 출결이 '선택'(빈 값)이면 무조건 누락자로 수집 (출결제외 회원은 제외)
+        if (status === "") {
+          if (!isExcluded) {
+            missingStatus.push(memberName);
+          }
+          return;
+        }
 
         // 영상예배 또는 결석인데 사유가 비어 있으면 누락 목록에 추가
         if ((status === "영상예배" || status === "결석") && !reason) {
@@ -293,18 +302,40 @@
         });
       });
 
-      if (records.length === 0) {
-        showStatus("최소 1명 이상의 예배 출결을 선택해 주세요.", "error");
+      if (missingStatus.length > 0 || missingReasons.length > 0) {
+        const messages = [];
+
+        if (missingStatus.length > 0) {
+          const preview = missingStatus.slice(0, 6).join(", ");
+          const more = missingStatus.length > 6 ? ` 외 ${missingStatus.length - 6}명` : "";
+          messages.push(
+            `<div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-3">` +
+              `<p class="text-xs font-extrabold text-slate-700 mb-1">① 출결 미선택 (${missingStatus.length}명)</p>` +
+              `<p class="text-rose-600 font-bold text-sm">${preview}${more}</p>` +
+            `</div>`
+          );
+        }
+
+        if (missingReasons.length > 0) {
+          const preview = missingReasons.slice(0, 6).join(", ");
+          const more = missingReasons.length > 6 ? ` 외 ${missingReasons.length - 6}명` : "";
+          messages.push(
+            `<div class="text-left bg-slate-50 border border-slate-200 rounded-xl p-3">` +
+              `<p class="text-xs font-extrabold text-slate-700 mb-1">${missingStatus.length > 0 ? "② " : ""}사유 미선택 (${missingReasons.length}명)</p>` +
+              `<p class="text-rose-600 font-bold text-sm">${preview}${more}</p>` +
+            `</div>`
+          );
+        }
+
+        reasonAlertDesc.innerHTML =
+          `<p class="mb-3">아래 항목을 확인한 후 다시 제출해 주세요.</p>` +
+          `<div class="space-y-2">${messages.join("")}</div>`;
+        reasonAlertModal.classList.remove("hidden");
         return;
       }
 
-      if (missingReasons.length > 0) {
-        const preview = missingReasons.slice(0, 5).join(", ");
-        const more = missingReasons.length > 5 ? ` 외 ${missingReasons.length - 5}명` : "";
-        reasonAlertDesc.innerHTML =
-          `영상예배 또는 결석자의 <strong>사유</strong>가 선택되지 않았습니다.<br><br>` +
-          `<span class="text-rose-600 font-bold">${preview}${more}</span>`;
-        reasonAlertModal.classList.remove("hidden");
+      if (records.length === 0) {
+        showStatus("최소 1명 이상의 예배 출결을 선택해 주세요.", "error");
         return;
       }
 
