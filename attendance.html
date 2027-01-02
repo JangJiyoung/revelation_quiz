@@ -10,11 +10,15 @@
     body {
       font-family: 'Noto Sans KR', sans-serif;
       -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
       user-select: none;
       -webkit-touch-callout: none;
     }
     input, select, textarea {
       -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
       user-select: text;
     }
   </style>
@@ -63,22 +67,47 @@
     </div>
   </main>
 
-  <!-- 집계 현황 모달 -->
+  <!-- 집계 현황 모달 (헤더 + 부서/구역·총원 고정, 아래 집계 내용만 스크롤) -->
   <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <!-- 상단 고정 헤더 -->
       <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
         <h2 class="text-lg font-extrabold text-slate-900">📊 주일 예배 사전출결 집계</h2>
         <button id="close-summary-x" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
-      <div id="summary-content" class="p-5 overflow-y-auto text-sm space-y-2.5 flex-1">
-        <p class="text-center text-slate-400 py-6">불러오는 중...</p>
+
+      <!-- 고정 요약 박스 (부서명/구역명, 총원, 기준 주일) -->
+      <div id="summary-header-box" class="px-5 pt-4 pb-3 bg-white border-b border-slate-100 shrink-0">
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1 text-base">
+          <p class="text-slate-500 text-sm text-center">불러오는 중...</p>
+        </div>
       </div>
+
+      <!-- 스크롤 가능한 집계 상세 영역 -->
+      <div id="summary-content" class="px-5 py-4 overflow-y-auto flex-1 space-y-3"></div>
+
+      <!-- 하단 고정 닫기 버튼 -->
       <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0">
         <button id="close-summary-btn" type="button"
           class="w-full h-11 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 transition">
           닫기
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- 사유 미입력 안내 모달 -->
+  <div id="reason-alert-modal" class="hidden fixed inset-0 z-[60] bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-xs rounded-3xl shadow-2xl p-6 text-center">
+      <div class="w-14 h-14 mx-auto mb-3 rounded-2xl bg-rose-50 text-3xl flex items-center justify-center">
+        ⚠️
+      </div>
+      <h3 class="text-lg font-extrabold text-slate-900 mb-1.5">사유를 선택해 주세요</h3>
+      <p id="reason-alert-desc" class="text-sm text-slate-600 leading-relaxed mb-6"></p>
+      <button id="close-reason-alert-btn" type="button"
+        class="w-full h-11 rounded-xl bg-rose-600 text-white text-sm font-extrabold hover:bg-rose-700 active:scale-[0.98] transition">
+        확인
+      </button>
     </div>
   </div>
 
@@ -99,10 +128,21 @@
     const saveAllBtn = document.getElementById("save-all-btn");
 
     const summaryModal = document.getElementById("summary-modal");
+    const summaryHeaderBox = document.getElementById("summary-header-box");
     const summaryContent = document.getElementById("summary-content");
     const openSummaryBtn = document.getElementById("open-summary-btn");
     const closeSummaryX = document.getElementById("close-summary-x");
     const closeSummaryBtn = document.getElementById("close-summary-btn");
+
+    const reasonAlertModal = document.getElementById("reason-alert-modal");
+    const reasonAlertDesc = document.getElementById("reason-alert-desc");
+    const closeReasonAlertBtn = document.getElementById("close-reason-alert-btn");
+
+    const closeReasonAlert = () => reasonAlertModal.classList.add("hidden");
+    closeReasonAlertBtn.addEventListener("click", closeReasonAlert);
+    reasonAlertModal.addEventListener("click", (e) => {
+      if (e.target === reasonAlertModal) closeReasonAlert();
+    });
 
     function showStatus(text, type = "info") {
       statusMsg.textContent = text;
@@ -226,18 +266,45 @@
       }
     }
 
+    // [출결 현황 제출] 클릭 시 영상예배·결석 사유 누락 체크 후 저장
     saveAllBtn.addEventListener("click", async () => {
       const rows = Array.from(document.querySelectorAll(".attendance-row"));
-      const records = rows.map((row) => ({
-        member_id: row.dataset.memberId,
-        dept_name: row.dataset.dept,
-        district_name: row.dataset.district,
-        status: row.querySelector(".status-select").value,
-        reason: row.querySelector(".reason-select").value
-      })).filter((r) => r.status !== "");
+      const records = [];
+      const missingReasons = [];
+
+      rows.forEach((row) => {
+        const status = row.querySelector(".status-select").value;
+        const reason = row.querySelector(".reason-select").value;
+        const memberName = row.querySelector(".font-extrabold")?.textContent?.trim() || "";
+
+        if (status === "") return;
+
+        // 영상예배 또는 결석인데 사유가 비어 있으면 누락 목록에 추가
+        if ((status === "영상예배" || status === "결석") && !reason) {
+          missingReasons.push(`${memberName}(${status})`);
+        }
+
+        records.push({
+          member_id: row.dataset.memberId,
+          dept_name: row.dataset.dept,
+          district_name: row.dataset.district,
+          status,
+          reason
+        });
+      });
 
       if (records.length === 0) {
         showStatus("최소 1명 이상의 예배 출결을 선택해 주세요.", "error");
+        return;
+      }
+
+      if (missingReasons.length > 0) {
+        const preview = missingReasons.slice(0, 5).join(", ");
+        const more = missingReasons.length > 5 ? ` 외 ${missingReasons.length - 5}명` : "";
+        reasonAlertDesc.innerHTML =
+          `영상예배 또는 결석자의 <strong>사유</strong>가 선택되지 않았습니다.<br><br>` +
+          `<span class="text-rose-600 font-bold">${preview}${more}</span>`;
+        reasonAlertModal.classList.remove("hidden");
         return;
       }
 
@@ -266,56 +333,80 @@
       }
     });
 
+    // 집계 모달 열기 (상단 요약 고정 + 하단 큰 글씨 스크롤)
     async function openSummary() {
       summaryModal.classList.remove("hidden");
-      summaryContent.innerHTML = `<p class="text-center text-slate-400 py-6">집계 불러오는 중...</p>`;
+      summaryHeaderBox.innerHTML = `
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 text-center text-sm text-slate-400">
+          집계 불러오는 중...
+        </div>`;
+      summaryContent.innerHTML = "";
+
       try {
         const res = await fetch(`${API_BASE}/api/attendance/summary?login_id=${encodeURIComponent(currentUser.login_id)}`);
         const data = await res.json();
         if (!data.ok) {
-          summaryContent.innerHTML = `<p class="text-center text-rose-500 py-6">${data.message}</p>`;
+          summaryHeaderBox.innerHTML = `
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center text-sm text-rose-600 font-bold">
+              ${data.message}
+            </div>`;
           return;
         }
+
         const s = data.summary;
+        const lv = Number(currentUser?.access_level);
+        const scopeTitle = lv === 1 ? "구분" : (lv === 2 ? "부서명" : "구역명");
         const excludedText = s.excluded_names.length > 0 ? s.excluded_names.join(", ") : "없음";
-        summaryContent.innerHTML = `
-          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
-            <p><strong>부서명 :</strong> ${s.scope_label}</p>
-            <p><strong>총원 :</strong> ${s.total}명</p>
-            <p class="text-xs text-slate-400">기준 주일: ${s.target_sunday}</p>
+
+        // 상단 고정 박스
+        summaryHeaderBox.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1 text-base">
+            <p class="text-slate-900"><strong>${scopeTitle} :</strong> <span class="font-extrabold text-[#140082]">${s.scope_label}</span></p>
+            <p class="text-slate-900"><strong>총원 :</strong> <span class="font-extrabold">${s.total}명</span></p>
+            <p class="text-xs text-slate-400 pt-0.5">기준 주일: ${s.target_sunday}</p>
           </div>
-          <div class="space-y-1.5 pt-2 font-semibold text-slate-800">
+        `;
+
+        // 하단 스크롤 영역 (글씨 크게)
+        summaryContent.innerHTML = `
+          <div class="space-y-3 text-base sm:text-lg font-bold text-slate-800">
             <p>① 12시 예배 : <span class="text-indigo-700 font-extrabold">${s.c12}명</span></p>
             <p>② 3시 예배 : <span class="text-indigo-700 font-extrabold">${s.c15}명</span></p>
             <p>③ 7시30분 예배 : <span class="text-indigo-700 font-extrabold">${s.c1930}명</span></p>
             <p>④ 기도만 : <span class="text-indigo-700 font-extrabold">${s.pray}명</span></p>
-            <div class="pt-1">
-              <p>⑤ 영상예배 : <span class="text-amber-600 font-extrabold">${s.online}명</span></p>
-              <div class="pl-4 text-xs text-slate-600 space-y-0.5 mt-0.5">
-                <p>- 직장: ${s.online_reasons.직장}명</p>
-                <p>- 개인사정: ${s.online_reasons.개인사정}명</p>
-                <p>- 병가: ${s.online_reasons.병가}명</p>
-                <p>- 믿음부족: ${s.online_reasons.믿음부족}명</p>
-              </div>
-            </div>
-            <div class="pt-1">
-              <p>⑥ 결석 : <span class="text-rose-600 font-extrabold">${s.absent}명</span></p>
-              <div class="pl-4 text-xs text-slate-600 space-y-0.5 mt-0.5">
-                <p>- 직장: ${s.absent_reasons.직장}명</p>
-                <p>- 개인사정: ${s.absent_reasons.개인사정}명</p>
-                <p>- 병가: ${s.absent_reasons.병가}명</p>
-                <p>- 믿음부족: ${s.absent_reasons.믿음부족}명</p>
-              </div>
-            </div>
+
             <div class="pt-2 border-t border-slate-100">
+              <p>⑤ 영상예배 : <span class="text-amber-600 font-extrabold">${s.online}명</span></p>
+              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5">
+                <p>- 직장 : <span class="font-bold text-slate-800">${s.online_reasons.직장}명</span></p>
+                <p>- 개인사정 : <span class="font-bold text-slate-800">${s.online_reasons.개인사정}명</span></p>
+                <p>- 병가 : <span class="font-bold text-slate-800">${s.online_reasons.병가}명</span></p>
+                <p>- 믿음부족 : <span class="font-bold text-slate-800">${s.online_reasons.믿음부족}명</span></p>
+              </div>
+            </div>
+
+            <div class="pt-2 border-t border-slate-100">
+              <p>⑥ 결석 : <span class="text-rose-600 font-extrabold">${s.absent}명</span></p>
+              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5">
+                <p>- 직장 : <span class="font-bold text-slate-800">${s.absent_reasons.직장}명</span></p>
+                <p>- 개인사정 : <span class="font-bold text-slate-800">${s.absent_reasons.개인사정}명</span></p>
+                <p>- 병가 : <span class="font-bold text-slate-800">${s.absent_reasons.병가}명</span></p>
+                <p>- 믿음부족 : <span class="font-bold text-slate-800">${s.absent_reasons.믿음부족}명</span></p>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
               <p>⑦ 출결제외 자 (${s.excluded_names.length}명) :</p>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${excludedText}</p>
+              <p class="text-sm sm:text-base font-medium text-slate-500 mt-1.5 leading-relaxed">${excludedText}</p>
             </div>
           </div>
         `;
       } catch (err) {
         console.error(err);
-        summaryContent.innerHTML = `<p class="text-center text-rose-500 py-6">서버 오류로 집계를 불러오지 못했습니다.</p>`;
+        summaryHeaderBox.innerHTML = `
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-center text-sm text-rose-600 font-bold">
+            서버 오류로 집계를 불러오지 못했습니다.
+          </div>`;
       }
     }
 
