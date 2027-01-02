@@ -113,21 +113,25 @@
       </div>
 
       <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-6">
-        <!-- 1. 계시록 퀴즈 -->
+        <!-- 1. 계시록 퀴즈 (두 번째 이미지 SVG 적용) -->
         <button id="btn-open-quiz-menu" type="button"
-          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-sky-50 hover:border-sky-600 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-full border-2 border-slate-800 flex items-center justify-center text-slate-900 font-black text-xl sm:text-2xl relative">
-            <span class="absolute -top-2 bg-white px-1 text-[9px] font-extrabold tracking-tighter">QUIZ</span>
-            ?
-          </div>
+          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 text-[#140082]" viewBox="0 0 100 100" fill="none">
+            <!-- 하단이 열린 원형 테두리 -->
+            <path d="M 35 90 A 44 44 0 1 1 65 90" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" />
+            <!-- 둥근 물음표 상단 곡선 -->
+            <path d="M 35 41 C 35 28 43 22 51 22 C 60 22 66 28 66 36 C 66 44 59 48 54 53 C 51 56 50 59 50 64" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <!-- 물음표 아래 점 -->
+            <circle cx="50" cy="84" r="7.5" fill="currentColor" />
+          </svg>
           <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 퀴즈</span>
         </button>
 
         <!-- 2. 시험응시 -->
         <button id="btn-take-exam" type="button"
-          class="relative aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-rose-50/40 hover:border-rose-400 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          class="relative aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
           <div class="relative">
-            <svg class="w-11 h-11 sm:w-13 sm:h-13 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <svg class="w-11 h-11 sm:w-13 sm:h-13 text-[#140082]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
               <path stroke-linecap="round" stroke-linejoin="round" d="M12 16l5-5 1.5 1.5-5 5H12v-1.5z" />
             </svg>
@@ -141,8 +145,8 @@
 
         <!-- 3. 회비납부 -->
         <button type="button" data-coming="회비납부"
-          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-sky-50 hover:border-sky-600 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-[#140082]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
           </svg>
           <span class="text-base sm:text-lg font-extrabold text-slate-900">회비납부</span>
@@ -150,8 +154,8 @@
 
         <!-- 4. 사전출결 -->
         <button type="button" data-coming="사전출결"
-          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-sky-50 hover:border-sky-600 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-[#140082]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
           </svg>
           <span class="text-base sm:text-lg font-extrabold text-slate-900">사전출결</span>
@@ -159,8 +163,8 @@
 
         <!-- 5. 전도자원 -->
         <button type="button" data-coming="전도자원"
-          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-sky-700/60 bg-white hover:bg-sky-50 hover:border-sky-600 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
-          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-slate-800" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+          class="coming-soon-btn aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-[#140082]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
           </svg>
           <span class="text-base sm:text-lg font-extrabold text-slate-900">전도자원</span>
@@ -174,6 +178,37 @@
 
       <div id="plain-notice" class="hidden mt-6 p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs sm:text-sm text-amber-800 font-semibold text-center">
         보안을 위해 우측 상단 <strong>⋮ → 비번변경</strong>에서 비밀번호를 변경해 주세요.
+      </div>
+    </main>
+
+    <!-- [뷰 B] 계시록 퀴즈 서브 메뉴 + 내가 출제한 시험 목록 -->
+    <main id="view-quiz-menu" class="hidden flex-1 w-full max-w-4xl mx-auto p-5 sm:p-8">
+      <div class="grid grid-cols-2 max-w-2xl mx-auto gap-4 sm:gap-6">
+        <button onclick="location.href='quiz.html'" type="button"
+          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 text-[#140082]" viewBox="0 0 100 100" fill="none">
+            <path d="M 35 90 A 44 44 0 1 1 65 90" stroke="currentColor" stroke-width="6.5" stroke-linecap="round" />
+            <path d="M 35 41 C 35 28 43 22 51 22 C 60 22 66 28 66 36 C 66 44 59 48 54 53 C 51 56 50 59 50 64" stroke="currentColor" stroke-width="11" stroke-linecap="round" stroke-linejoin="round" />
+            <circle cx="50" cy="84" r="7.5" fill="currentColor" />
+          </svg>
+          <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 제목</span>
+          <span class="hidden sm:block text-xs text-slate-500">장별 제목 출제 및 시험</span>
+        </button>
+
+        <button onclick="location.href='memorize.html'" type="button"
+          class="aspect-[4/3] sm:aspect-[5/4] rounded-2xl border-2 border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 hover:shadow-md active:scale-[0.97] transition flex flex-col items-center justify-center gap-2.5 shadow-xs">
+          <svg class="w-11 h-11 sm:w-13 sm:h-13 text-[#140082]" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+          </svg>
+          <span class="text-base sm:text-lg font-extrabold text-slate-900">계시록 암기</span>
+          <span class="hidden sm:block text-xs text-slate-500">성경절 괄호넣기 훈련</span>
+        </button>
+      </div>
+
+      <!-- 출제자가 생성한 시험 목록 -->
+      <div id="created-quizzes-section" class="hidden max-w-2xl mx-auto mt-8 pt-6 border-t border-slate-200">
+        <h3 class="text-sm font-extrabold text-slate-500 mb-3 px-1">📋 내가 출제한 시험 목록</h3>
+        <div id="created-quizzes-list" class="space-y-3"></div>
       </div>
     </main>
 
