@@ -18,7 +18,19 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
-    body { font-family: 'Noto Sans KR', sans-serif; }
+    body { font-family: 'Noto Sans KR', sans-serif; 
+           -webkit-user-select: none;
+           -moz-user-select: none;
+           -ms-user-select: none;
+            user-select: none;
+           -webkit-touch-callout: none;
+         }
+    input, textarea, select {
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+      user-select: text;
+    }
   </style>
 </head>
 <body class="min-h-[100dvh] bg-white sm:bg-slate-50 text-slate-800">
