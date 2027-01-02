@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>사전출결현황</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Noto Sans KR', sans-serif;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    input, select, textarea {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] bg-slate-50 text-slate-800 flex flex-col">
+
+  <!-- 상단 고정 헤더 -->
+  <header class="sticky top-0 z-30 w-full bg-white border-b border-slate-200 shadow-2xs shrink-0">
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+      <a href="index.html" aria-label="이전화면"
+        class="w-10 h-10 -ml-2 rounded-full hover:bg-slate-100 flex items-center justify-center text-slate-700 transition shrink-0">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+        </svg>
+      </a>
+      <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 truncate px-2">
+        사전출결현황
+      </h1>
+      <button id="open-summary-btn" type="button"
+        class="px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-extrabold hover:bg-indigo-100 transition shrink-0">
+        집계
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 w-full max-w-4xl mx-auto px-4 py-5 space-y-5">
+    <!-- 금주 주일 날짜 배너 -->
+    <div class="bg-white rounded-2xl border border-slate-200 p-4 text-center shadow-2xs">
+      <p class="text-xs font-bold text-slate-400">금주 주일 (주일 자정 자동 갱신)</p>
+      <p id="sunday-date-text" class="text-lg font-extrabold text-[#140082] mt-0.5">-</p>
+      <p id="role-badge-text" class="text-xs font-semibold text-slate-500 mt-1">-</p>
+    </div>
+
+    <!-- 상태 메시지 -->
+    <div id="status-msg" class="hidden text-center text-sm font-bold py-3 px-4 rounded-xl"></div>
+
+    <!-- 출결 명단 영역 (팀장: 아코디언 구역별 / 구역장·부장: 리스트) -->
+    <section id="attendance-list-section" class="space-y-4"></section>
+
+    <!-- 전체 제출 버튼 -->
+    <div id="submit-wrapper" class="hidden pt-2 pb-6">
+      <button id="save-all-btn" type="button"
+        class="w-full h-12 rounded-xl bg-[#140082] text-white font-extrabold text-base shadow-md hover:opacity-95 active:scale-[0.98] transition">
+        출결 현황 제출
+      </button>
+    </div>
+  </main>
+
+  <!-- 집계 현황 모달 -->
+  <div id="summary-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <h2 class="text-lg font-extrabold text-slate-900">📊 주일 예배 사전출결 집계</h2>
+        <button id="close-summary-x" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
+      </div>
+      <div id="summary-content" class="p-5 overflow-y-auto text-sm space-y-2.5 flex-1">
+        <p class="text-center text-slate-400 py-6">불러오는 중...</p>
+      </div>
+      <div class="p-4 border-t border-slate-100 bg-slate-50 shrink-0">
+        <button id="close-summary-btn" type="button"
+          class="w-full h-11 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const API_BASE = "https://revelation-quiz-api.onrender.com";
+    const STATUS_OPTIONS = ["12시", "오후3시", "오후7시30분", "기도만", "영상예배", "결석"];
+    const REASON_OPTIONS = ["직장", "개인사정", "병가", "믿음부족"];
+
+    let currentUser = null;
+    let targetSunday = "";
+    let loadedMembers = [];
+
+    const sundayDateText = document.getElementById("sunday-date-text");
+    const roleBadgeText = document.getElementById("role-badge-text");
+    const statusMsg = document.getElementById("status-msg");
+    const listSection = document.getElementById("attendance-list-section");
+    const submitWrapper = document.getElementById("submit-wrapper");
+    const saveAllBtn = document.getElementById("save-all-btn");
+
+    const summaryModal = document.getElementById("summary-modal");
+    const summaryContent = document.getElementById("summary-content");
+    const openSummaryBtn = document.getElementById("open-summary-btn");
+    const closeSummaryX = document.getElementById("close-summary-x");
+    const closeSummaryBtn = document.getElementById("close-summary-btn");
+
+    function showStatus(text, type = "info") {
+      statusMsg.textContent = text;
+      statusMsg.className = "text-center text-sm font-bold py-3 px-4 rounded-xl";
+      if (type === "error") statusMsg.classList.add("bg-rose-50", "text-rose-600", "border", "border-rose-200");
+      else if (type === "success") statusMsg.classList.add("bg-emerald-50", "text-emerald-700", "border", "border-emerald-200");
+      else statusMsg.classList.add("bg-slate-100", "text-slate-600", "border", "border-slate-200");
+    }
+
+    function buildMemberRowHtml(m) {
+      const isExcluded = (m.regist_state || "").trim() === "출결제외";
+      const needReason = m.status === "영상예배" || m.status === "결석";
+      return `
+        <div class="attendance-row p-3.5 rounded-xl border border-slate-200 bg-white space-y-2"
+             data-member-id="${m.member_id}"
+             data-dept="${m.dept_name || ""}"
+             data-district="${m.district_name || ""}">
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-1.5 min-w-0">
+              <span class="font-extrabold text-slate-900 text-sm truncate">${m.name}</span>
+              ${isExcluded ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500 shrink-0">출결제외</span>` : ""}
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <select class="status-select h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                <option value="">선택</option>
+                ${STATUS_OPTIONS.map((opt) => `<option value="${opt}" ${m.status === opt ? "selected" : ""}>${opt}</option>`).join("")}
+              </select>
+              <select class="reason-select h-9 px-2 rounded-lg border border-slate-300 bg-white text-xs font-bold text-rose-700 focus:outline-none focus:ring-2 focus:ring-rose-400 disabled:bg-slate-100 disabled:text-slate-400" ${needReason ? "" : "disabled"}>
+                <option value="">사유</option>
+                ${REASON_OPTIONS.map((r) => `<option value="${r}" ${m.reason === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindRowEvents() {
+      document.querySelectorAll(".attendance-row").forEach((row) => {
+        const statusSel = row.querySelector(".status-select");
+        const reasonSel = row.querySelector(".reason-select");
+        statusSel.addEventListener("change", () => {
+          const needReason = statusSel.value === "영상예배" || statusSel.value === "결석";
+          reasonSel.disabled = !needReason;
+          if (!needReason) reasonSel.value = "";
+        });
+      });
+    }
+
+    function renderMembers(user, members) {
+      if (members.length === 0) {
+        listSection.innerHTML = `<div class="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-400 font-semibold">조회된 출결 대상자가 없습니다.</div>`;
+        submitWrapper.classList.add("hidden");
+        return;
+      }
+
+      const isAccordion = user.position_name === "팀장" || user.access_level === 1;
+
+      if (isAccordion) {
+        // 구역별 그룹핑 (아코디언 펼침/닫힘)
+        const groups = {};
+        members.forEach((m) => {
+          const key = m.district_name || "미지정 구역";
+          if (!groups[key]) groups[key] = [];
+          groups[key].push(m);
+        });
+
+        listSection.innerHTML = Object.entries(groups).map(([distName, list]) => `
+          <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-2xs">
+            <button type="button" class="accordion-toggle w-full px-4 py-3.5 flex items-center justify-between bg-slate-50 hover:bg-slate-100 transition">
+              <span class="font-extrabold text-slate-900 text-sm">${distName} (${list.length}명)</span>
+              <span class="text-xs font-bold text-indigo-600 toggle-label">펼치기 ▾</span>
+            </button>
+            <div class="accordion-body hidden p-3 space-y-2 border-t border-slate-100">
+              ${list.map(buildMemberRowHtml).join("")}
+            </div>
+          </div>
+        `).join("");
+
+        listSection.querySelectorAll(".accordion-toggle").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const body = btn.nextElementSibling;
+            const label = btn.querySelector(".toggle-label");
+            const isHidden = body.classList.toggle("hidden");
+            label.textContent = isHidden ? "펼치기 ▾" : "접기 ▴";
+          });
+        });
+      } else {
+        // 구역장 / 부장: 바로 리스트 표시
+        listSection.innerHTML = `<div class="space-y-2">${members.map(buildMemberRowHtml).join("")}</div>`;
+      }
+
+      bindRowEvents();
+      submitWrapper.classList.remove("hidden");
+    }
+
+    async function loadAttendance() {
+      const saved = sessionStorage.getItem("quiz_user");
+      if (!saved) {
+        alert("로그인이 필요합니다.");
+        window.location.href = "index.html";
+        return;
+      }
+      currentUser = JSON.parse(saved);
+
+      try {
+        const res = await fetch(`${API_BASE}/api/attendance/targets?login_id=${encodeURIComponent(currentUser.login_id)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          showStatus(data.message || "불러오기 실패", "error");
+          return;
+        }
+        targetSunday = data.target_sunday;
+        loadedMembers = data.members || [];
+        sundayDateText.textContent = `${targetSunday} (주일)`;
+        roleBadgeText.textContent = `${data.user.name} · ${data.user.position_name || "회원"} (${data.user.dept_name || "-"} / ${data.user.district_name || "-"})`;
+        renderMembers(data.user, loadedMembers);
+      } catch (err) {
+        console.error(err);
+        showStatus("서버 연결 오류", "error");
+      }
+    }
+
+    saveAllBtn.addEventListener("click", async () => {
+      const rows = Array.from(document.querySelectorAll(".attendance-row"));
+      const records = rows.map((row) => ({
+        member_id: row.dataset.memberId,
+        dept_name: row.dataset.dept,
+        district_name: row.dataset.district,
+        status: row.querySelector(".status-select").value,
+        reason: row.querySelector(".reason-select").value
+      })).filter((r) => r.status !== "");
+
+      if (records.length === 0) {
+        showStatus("최소 1명 이상의 예배 출결을 선택해 주세요.", "error");
+        return;
+      }
+
+      saveAllBtn.disabled = true;
+      saveAllBtn.textContent = "저장 중...";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/attendance/save`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            target_sunday: targetSunday,
+            submitted_by: currentUser.login_id,
+            records
+          })
+        });
+        const data = await res.json();
+        showStatus(data.message, data.ok ? "success" : "error");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      } catch (err) {
+        console.error(err);
+        showStatus("저장 중 서버 오류가 발생했습니다.", "error");
+      } finally {
+        saveAllBtn.disabled = false;
+        saveAllBtn.textContent = "출결 현황 제출";
+      }
+    });
+
+    async function openSummary() {
+      summaryModal.classList.remove("hidden");
+      summaryContent.innerHTML = `<p class="text-center text-slate-400 py-6">집계 불러오는 중...</p>`;
+      try {
+        const res = await fetch(`${API_BASE}/api/attendance/summary?login_id=${encodeURIComponent(currentUser.login_id)}`);
+        const data = await res.json();
+        if (!data.ok) {
+          summaryContent.innerHTML = `<p class="text-center text-rose-500 py-6">${data.message}</p>`;
+          return;
+        }
+        const s = data.summary;
+        const excludedText = s.excluded_names.length > 0 ? s.excluded_names.join(", ") : "없음";
+        summaryContent.innerHTML = `
+          <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-1">
+            <p><strong>부서명 :</strong> ${s.scope_label}</p>
+            <p><strong>총원 :</strong> ${s.total}명</p>
+            <p class="text-xs text-slate-400">기준 주일: ${s.target_sunday}</p>
+          </div>
+          <div class="space-y-1.5 pt-2 font-semibold text-slate-800">
+            <p>① 12시 예배 : <span class="text-indigo-700 font-extrabold">${s.c12}명</span></p>
+            <p>② 3시 예배 : <span class="text-indigo-700 font-extrabold">${s.c15}명</span></p>
+            <p>③ 7시30분 예배 : <span class="text-indigo-700 font-extrabold">${s.c1930}명</span></p>
+            <p>④ 기도만 : <span class="text-indigo-700 font-extrabold">${s.pray}명</span></p>
+            <div class="pt-1">
+              <p>⑤ 영상예배 : <span class="text-amber-600 font-extrabold">${s.online}명</span></p>
+              <div class="pl-4 text-xs text-slate-600 space-y-0.5 mt-0.5">
+                <p>- 직장: ${s.online_reasons.직장}명</p>
+                <p>- 개인사정: ${s.online_reasons.개인사정}명</p>
+                <p>- 병가: ${s.online_reasons.병가}명</p>
+                <p>- 믿음부족: ${s.online_reasons.믿음부족}명</p>
+              </div>
+            </div>
+            <div class="pt-1">
+              <p>⑥ 결석 : <span class="text-rose-600 font-extrabold">${s.absent}명</span></p>
+              <div class="pl-4 text-xs text-slate-600 space-y-0.5 mt-0.5">
+                <p>- 직장: ${s.absent_reasons.직장}명</p>
+                <p>- 개인사정: ${s.absent_reasons.개인사정}명</p>
+                <p>- 병가: ${s.absent_reasons.병가}명</p>
+                <p>- 믿음부족: ${s.absent_reasons.믿음부족}명</p>
+              </div>
+            </div>
+            <div class="pt-2 border-t border-slate-100">
+              <p>⑦ 출결제외 자 (${s.excluded_names.length}명) :</p>
+              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${excludedText}</p>
+            </div>
+          </div>
+        `;
+      } catch (err) {
+        console.error(err);
+        summaryContent.innerHTML = `<p class="text-center text-rose-500 py-6">서버 오류로 집계를 불러오지 못했습니다.</p>`;
+      }
+    }
+
+    openSummaryBtn.addEventListener("click", openSummary);
+    closeSummaryX.addEventListener("click", () => summaryModal.classList.add("hidden"));
+    closeSummaryBtn.addEventListener("click", () => summaryModal.classList.add("hidden"));
+    summaryModal.addEventListener("click", (e) => {
+      if (e.target === summaryModal) summaryModal.classList.add("hidden");
+    });
+
+    loadAttendance();
+  </script>
+</body>
+</html>
