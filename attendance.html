@@ -367,7 +367,15 @@
           </div>
         `;
 
-        // 하단 스크롤 영역 (글씨 크게)
+        const formatReasonLine = (label, count, names) => {
+          const list = Array.isArray(names) ? names : [];
+          if (count > 0 && list.length > 0) {
+            return `<p>- ${label}(${count}명) : <span class="font-bold text-slate-800">${list.join(", ")}</span></p>`;
+          }
+          return `<p>- ${label}(0명)</p>`;
+        };
+
+        // 하단 스크롤 영역 (글씨 크게 + 사유별 명단 표시)
         summaryContent.innerHTML = `
           <div class="space-y-3 text-base sm:text-lg font-bold text-slate-800">
             <p>① 12시 예배 : <span class="text-indigo-700 font-extrabold">${s.c12}명</span></p>
@@ -377,21 +385,21 @@
 
             <div class="pt-2 border-t border-slate-100">
               <p>⑤ 영상예배 : <span class="text-amber-600 font-extrabold">${s.online}명</span></p>
-              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5">
-                <p>- 직장 : <span class="font-bold text-slate-800">${s.online_reasons.직장}명</span></p>
-                <p>- 개인사정 : <span class="font-bold text-slate-800">${s.online_reasons.개인사정}명</span></p>
-                <p>- 병가 : <span class="font-bold text-slate-800">${s.online_reasons.병가}명</span></p>
-                <p>- 믿음부족 : <span class="font-bold text-slate-800">${s.online_reasons.믿음부족}명</span></p>
+              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5 leading-relaxed">
+                ${formatReasonLine("직장", s.online_reasons.직장, s.online_reason_names?.직장)}
+                ${formatReasonLine("개인사정", s.online_reasons.개인사정, s.online_reason_names?.개인사정)}
+                ${formatReasonLine("병가", s.online_reasons.병가, s.online_reason_names?.병가)}
+                ${formatReasonLine("믿음부족", s.online_reasons.믿음부족, s.online_reason_names?.믿음부족)}
               </div>
             </div>
 
             <div class="pt-2 border-t border-slate-100">
               <p>⑥ 결석 : <span class="text-rose-600 font-extrabold">${s.absent}명</span></p>
-              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5">
-                <p>- 직장 : <span class="font-bold text-slate-800">${s.absent_reasons.직장}명</span></p>
-                <p>- 개인사정 : <span class="font-bold text-slate-800">${s.absent_reasons.개인사정}명</span></p>
-                <p>- 병가 : <span class="font-bold text-slate-800">${s.absent_reasons.병가}명</span></p>
-                <p>- 믿음부족 : <span class="font-bold text-slate-800">${s.absent_reasons.믿음부족}명</span></p>
+              <div class="pl-5 text-sm sm:text-base font-semibold text-slate-600 space-y-1 mt-1.5 leading-relaxed">
+                ${formatReasonLine("직장", s.absent_reasons.직장, s.absent_reason_names?.직장)}
+                ${formatReasonLine("개인사정", s.absent_reasons.개인사정, s.absent_reason_names?.개인사정)}
+                ${formatReasonLine("병가", s.absent_reasons.병가, s.absent_reason_names?.병가)}
+                ${formatReasonLine("믿음부족", s.absent_reasons.믿음부족, s.absent_reason_names?.믿음부족)}
               </div>
             </div>
 
