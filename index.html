@@ -286,35 +286,101 @@
     </div>
   </div>
 
-  <!-- 6. 회원정보 모달 -->
+  <!-- 6. 회원정보 조회 및 수정 모달 -->
   <div id="info-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white w-full max-w-sm rounded-2xl shadow-2xl p-6">
-      <div class="flex items-center justify-between mb-4 pb-3 border-b border-slate-100">
-        <h2 class="text-lg font-extrabold text-slate-900">👤 회원정보</h2>
+    <div class="bg-white w-full max-w-md max-h-[88vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-100 shrink-0">
+        <h2 class="text-lg font-extrabold text-slate-900">👤 회원정보 수정</h2>
         <button id="close-info-modal-x" type="button" class="text-slate-400 hover:text-slate-700 font-bold text-xl">✕</button>
       </div>
-      <div class="space-y-3 text-sm">
-        <div class="flex justify-between py-2 border-b border-slate-100">
-          <span class="text-slate-500 font-semibold">이름</span>
-          <span id="info-name" class="font-extrabold text-slate-900">-</span>
+
+      <form id="member-info-form" class="p-5 overflow-y-auto space-y-3.5 flex-1">
+        <!-- 수정 불가 항목 -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3.5 space-y-2.5">
+          <p class="text-[11px] font-bold text-slate-400">🔒 변경 불가 항목</p>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">고유번호 (ID)</label>
+              <input id="edit-member-id" type="text" readonly disabled
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-500 cursor-not-allowed" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-slate-500 mb-1">등급 (Level)</label>
+              <input id="edit-access-level" type="text" readonly disabled
+                class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-500 cursor-not-allowed" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-500 mb-1">회 (Ministry)</label>
+            <input id="edit-ministry" type="text" readonly disabled
+              class="w-full h-10 px-3 rounded-xl border border-slate-200 bg-slate-100 text-sm font-bold text-slate-500 cursor-not-allowed" />
+          </div>
         </div>
-        <div class="flex justify-between py-2 border-b border-slate-100">
-          <span class="text-slate-500 font-semibold">아이디</span>
-          <span id="info-id" class="font-bold text-slate-800">-</span>
+
+        <!-- 수정 가능 항목 -->
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">이름</label>
+            <input id="edit-name" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">지역</label>
+            <input id="edit-regional" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">부서</label>
+            <input id="edit-dept-name" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">직책</label>
+            <input id="edit-position-name" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">구역</label>
+            <input id="edit-district-name" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">구역장 이름</label>
+            <input id="edit-district-leader" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">등록 구분</label>
+            <input id="edit-regist-type" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-700 mb-1">등록 상태</label>
+            <input id="edit-regist-state" type="text"
+              class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
         </div>
-        <div class="flex justify-between py-2 border-b border-slate-100">
-          <span class="text-slate-500 font-semibold">권한 (Level)</span>
-          <span id="info-level" class="font-extrabold text-indigo-700">-</span>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">가족 신앙</label>
+          <input id="edit-family-worship" type="text"
+            class="w-full h-10 px-3 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500" />
         </div>
-        <div class="flex justify-between py-2">
-          <span class="text-slate-500 font-semibold">소속 부서/구역</span>
-          <span id="info-dept" class="font-bold text-slate-800">-</span>
-        </div>
+
+        <p id="edit-updated-at" class="text-[11px] text-slate-400 text-right pt-1">최근 수정일: -</p>
+        <div id="info-save-msg" class="text-xs text-center font-bold"></div>
+      </form>
+
+      <div class="flex gap-2 p-4 border-t border-slate-100 bg-slate-50 shrink-0">
+        <button id="close-info-modal-btn" type="button"
+          class="flex-1 h-11 rounded-xl bg-slate-200 text-slate-700 text-sm font-bold hover:bg-slate-300 transition">
+          닫기
+        </button>
+        <button id="save-info-btn" type="submit" form="member-info-form"
+          class="flex-1 h-11 rounded-xl bg-indigo-600 text-white text-sm font-extrabold hover:bg-indigo-700 transition">
+          저장
+        </button>
       </div>
-      <button id="close-info-modal-btn" type="button"
-        class="w-full h-11 mt-5 rounded-xl bg-slate-100 text-slate-700 text-sm font-bold hover:bg-slate-200 transition">
-        닫기
-      </button>
     </div>
   </div>
 
@@ -792,16 +858,91 @@
       }
     });
 
-    menuInfoBtn.addEventListener("click", () => {
-      moreMenuDropdown.classList.add("hidden");
-      if (!currentUser) return;
-      document.getElementById("info-name").textContent = currentUser.name || "-";
-      document.getElementById("info-id").textContent = currentUser.login_id || "-";
-      document.getElementById("info-level").textContent = `Level ${currentUser.access_level ?? "-"}`;
-      const dept = [currentUser.dept_name, currentUser.district_name].filter(Boolean).join(" / ");
-      document.getElementById("info-dept").textContent = dept || "-";
-      infoModal.classList.remove("hidden");
+    const res = await fetch(`${API_BASE}/api/member/info?member_id=${encodeURIComponent(currentUser.login_id)}`);
+        const data = await res.json();
+        if (!data.ok || !data.member) {
+          infoSaveMsg.textContent = data.message || "정보를 불러오지 못했습니다.";
+          infoSaveMsg.className = "text-xs text-center font-bold text-rose-600";
+          return;
+        }
+
+        const m = data.member;
+        document.getElementById("edit-member-id").value = m.member_id || "";
+        document.getElementById("edit-ministry").value = m.ministry || "";
+        document.getElementById("edit-access-level").value = m.access_level != null ? `Level ${m.access_level}` : "";
+
+        document.getElementById("edit-name").value = m.name || "";
+        document.getElementById("edit-regional").value = m.regional || "";
+        document.getElementById("edit-dept-name").value = m.dept_name || "";
+        document.getElementById("edit-position-name").value = m.position_name || "";
+        document.getElementById("edit-district-name").value = m.district_name || "";
+        document.getElementById("edit-district-leader").value = m.district_leader || "";
+        document.getElementById("edit-regist-type").value = m.regist_type || "";
+        document.getElementById("edit-regist-state").value = m.regist_state || "";
+        document.getElementById("edit-family-worship").value = m.family_worship || "";
+
+        document.getElementById("edit-updated-at").textContent = m.updated_at
+          ? `최근 수정일: ${new Date(m.updated_at).toLocaleString("ko-KR")}`
+          : "최근 수정일: -";
+        infoSaveMsg.textContent = "";
+      } catch (err) {
+        console.error(err);
+        infoSaveMsg.textContent = "서버 연결 오류로 정보를 불러오지 못했습니다.";
+        infoSaveMsg.className = "text-xs text-center font-bold text-rose-600";
+      }
     });
+
+    memberInfoForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser?.login_id) return;
+
+      const payload = {
+        member_id: currentUser.login_id,
+        name: document.getElementById("edit-name").value.trim(),
+        regional: document.getElementById("edit-regional").value.trim(),
+        dept_name: document.getElementById("edit-dept-name").value.trim(),
+        position_name: document.getElementById("edit-position-name").value.trim(),
+        district_name: document.getElementById("edit-district-name").value.trim(),
+        district_leader: document.getElementById("edit-district-leader").value.trim(),
+        regist_type: document.getElementById("edit-regist-type").value.trim(),
+        regist_state: document.getElementById("edit-regist-state").value.trim(),
+        family_worship: document.getElementById("edit-family-worship").value.trim()
+      };
+
+      saveInfoBtn.disabled = true;
+      infoSaveMsg.textContent = "저장 중...";
+      infoSaveMsg.className = "text-xs text-center font-bold text-slate-500";
+
+      try {
+        const res = await fetch(`${API_BASE}/api/member/update`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+
+        infoSaveMsg.textContent = data.message;
+        infoSaveMsg.className = `text-xs text-center font-bold ${data.ok ? "text-emerald-600" : "text-rose-600"}`;
+
+        if (data.ok) {
+          currentUser.name = payload.name || currentUser.name;
+          currentUser.dept_name = payload.dept_name;
+          currentUser.district_name = payload.district_name;
+          sessionStorage.setItem("quiz_user", JSON.stringify(currentUser));
+          if (!viewMain.classList.contains("hidden")) {
+            headerTitle.textContent = `${currentUser.name}님 환영합니다`;
+          }
+          setTimeout(() => infoModal.classList.add("hidden"), 800);
+        }
+      } catch (err) {
+        console.error(err);
+        infoSaveMsg.textContent = "서버 오류가 발생했습니다.";
+        infoSaveMsg.className = "text-xs text-center font-bold text-rose-600";
+      } finally {
+        saveInfoBtn.disabled = false;
+      }
+    });
+
     const closeInfoModal = () => infoModal.classList.add("hidden");
     closeInfoModalX.addEventListener("click", closeInfoModal);
     closeInfoModalBtn.addEventListener("click", closeInfoModal);
